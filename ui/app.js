@@ -361,7 +361,7 @@ $('mGo').onclick = async () => {
   $('mGo').disabled = false; meshyRunning = false; busy(-1);
 };
 dropZone($('drop1'), $('file1'), async f => { f = f.filter(x => /^image\//.test(x.type)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); const u = []; for (const x of f.slice(0, 7)) u.push(await fileUrl(x)); setViews(u); });
-function setViews(urls) { V = urls.map(u => ({ orig: u, enh: null, use: 'orig' })); if (V.length !== 7) log(`Got ${V.length} view(s); 7 are expected.`); else log('7 views ready.'); render1(); }
+function setViews(urls) { V = urls.map(u => ({ orig: u, enh: null, use: 'orig' })); if (V.length !== 7) log(`Got ${V.length} view(s); 7 are expected.`); else log('7 views ready.'); render1(); try { $('v1').scrollIntoView({ block: 'start' }); } catch (e) { } }
 function render1() {
   $('v1').hidden = !V.length;
   $('vgrid').innerHTML = V.map((v, i) => `<div class="view"><div class="t">${i + 1}. ${VIEW_TITLES[i] || 'View'}</div>
