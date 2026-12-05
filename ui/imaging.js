@@ -24,9 +24,29 @@
   }
   // a view trimmed to its object (Meshy views have a grey or dark background)
   // the plain background (colour of the border) that touches the edge becomes white
+  // Background removal that keeps dark parts of the object (e.g. a black monitor screen):
+  // the background is only what can be reached from the picture border without crossing an edge line.
+  function bgMask(c) {
+    const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data, n = W * H;
+    const g = new Float32Array(n); for (let i = 0; i < n; i++) g[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2];
+    const bgc = bgColour(d, W, H), bgl = .299 * bgc[0] + .587 * bgc[1] + .114 * bgc[2], lim = bgl + 50, thr = 30;
+    const edge = new Uint8Array(n);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x;
+      const gx = g[p - W + 1] + 2 * g[p + 1] + g[p + W + 1] - g[p - W - 1] - 2 * g[p - 1] - g[p + W - 1], gy = g[p + W - 1] + 2 * g[p + W] + g[p + W + 1] - g[p - W - 1] - 2 * g[p - W] - g[p - W + 1];
+      if (Math.hypot(gx, gy) > thr) edge[p] = 1; }
+    const R = 2, ed = new Uint8Array(n);   // dilate edges (5 x 5)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (edge[y * W + x]) for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H) ed[Y * W + X] = 1; }
+    const ok = p => g[p] < lim && !ed[p], bg = new Uint8Array(n), st = [];
+    for (let i = 0; i < W; i++) st.push(i, (H - 1) * W + i); for (let j = 0; j < H; j++) st.push(j * W, j * W + W - 1);
+    while (st.length) { const p = st.pop(); if (bg[p] || !ok(p)) continue; bg[p] = 1; const px = p % W; if (px > 0) st.push(p - 1); if (px < W - 1) st.push(p + 1); if (p >= W) st.push(p - W); if (p < W * (H - 1)) st.push(p + W); }
+    const out = new Uint8Array(bg);        // the thin dark rim next to the background goes too
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!bg[y * W + x] && g[y * W + x] < lim) { let near = false; for (let dy = -R; dy <= R && !near; dy++) for (let dx = -R; dx <= R; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && bg[Y * W + X]) { near = true; break; } } if (near) out[y * W + x] = 1; }
+    return out;
+  }
   function bgToWhite(c, tol = 22, fill = 255) {
     const W = c.width, H = c.height, x = c.getContext('2d'), im = x.getImageData(0, 0, W, H), d = im.data, bg = bgColour(d, W, H);
     if (fill === 255 ? bg.every(v => v > 245) : bg.every(v => v < 10)) return c;
+    if (bg.every(v => v < 110)) { const m = bgMask(c); for (let p = 0; p < W * H; p++) if (m[p]) { const i = p * 4; d[i] = d[i + 1] = d[i + 2] = fill; d[i + 3] = 255; } x.putImageData(im, 0, 0); return c; }
     const near = p => { const i = p * 4; return Math.abs(d[i] - bg[0]) < tol && Math.abs(d[i + 1] - bg[1]) < tol && Math.abs(d[i + 2] - bg[2]) < tol; };
     const seen = new Uint8Array(W * H), st = [];
     for (let i = 0; i < W; i++) st.push(i, (H - 1) * W + i); for (let j = 0; j < H; j++) st.push(j * W, j * W + W - 1);
