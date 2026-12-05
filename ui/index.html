@@ -121,6 +121,7 @@ body.demo #pD{display:block}
 <section class="pane" id="p1">
   <div class="card"><h3>Get the 7 views</h3>
     <div class="row"><label><input type="radio" name="vsrc" value="meshy" checked> From Meshy</label><label><input type="radio" name="vsrc" value="files"> I have the view pictures</label></div>
+    <div class="row"><label>ChatGPT views are sent on: <select id="slideBg" style="width:auto"><option value="black">Black background (like the PowerPoint way)</option><option value="white">White background</option></select></label></div>
     <div id="srcMeshy">
       <div class="row"><select id="mMode" style="width:auto"><option value="new">New model from a design picture</option><option value="latest">My latest Meshy model</option><option value="open">The model open on the Meshy page now</option></select>
         <label id="texL"><input type="checkbox" id="mTex" checked> with texture</label></div>
@@ -132,7 +133,6 @@ body.demo #pD{display:block}
   </div>
   <div class="card" id="v1" hidden><h3>Views</h3>
     <div class="row"><input type="text" id="article" placeholder="Article name, e.g. ROBOTIC ARM" style="max-width:340px"><button class="b p" id="enh">Enhance with ChatGPT</button><button class="b" id="enhAll">Re-do all</button></div>
-    <div class="row"><label>Slide sent to ChatGPT: <select id="slideBg" style="width:auto"><option value="black">Black background (like the PowerPoint way)</option><option value="white">White background</option></select></label></div>
     <div class="mut">Views go to ChatGPT as 2 slide pictures (4 + 3 views). Your prompt first; if the result is poor the app retries with a firmer prompt, then one view at a time.</div>
     <div class="grid" id="vgrid"></div>
     <div class="row"><button class="b" id="saveViews">Save views (folder)</button></div>
