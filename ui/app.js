@@ -663,3 +663,16 @@ $('fGo').onclick = async () => {
   log(r.ok ? 'Done. Check the form, tick the Declaration and click Save.' : 'Form-1 not finished: ' + r.error);
 };
 document.querySelector('[data-p=pF]').addEventListener('click', showForm);
+
+// ---- Chrome extension panel (web version) ----
+(function () {
+  const b = document.getElementById('extBtn'); if (!b) return;
+  if (HOST.isExt && !HOST.extCheck) { b.style.display = 'none'; return; }   // inside the extension itself
+  b.onclick = async () => {
+    $('extBox').style.display = 'flex'; $('extState').textContent = 'Checking…'; $('extHow').hidden = false;
+    let ok = false; try { ok = HOST.extCheck ? await HOST.extCheck() : false; } catch (e) { }
+    $('extState').innerHTML = ok ? '<b style="color:#0a7a2f">Connected.</b> The ChatGPT and Meshy buttons work through your extension.' : '<b style="color:#c4320a">Not installed (or not reloaded yet).</b> Install it once with the steps below.';
+    $('extHow').hidden = ok;
+  };
+  $('extX').onclick = () => { $('extBox').style.display = 'none'; };
+})();

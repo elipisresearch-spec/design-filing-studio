@@ -60,7 +60,7 @@ body.demo #pD{display:block}
   <button class="tab" data-p="pS">Settings</button>
   <span class="mut" style="font-size:11.5px">Sponsored by Jagriti Group of Institutions, Delhi &amp; UMM Matrix Innovations Pvt. Ltd., Delhi</span>
   <button class="b" id="stopAll" hidden style="background:#c4320a;color:#fff;border-color:#c4320a;font-weight:600">■ Stop</button>
-  <span id="web"><button class="tab" data-w="chatgpt">ChatGPT</button><button class="tab" data-w="meshy">Meshy</button><button class="tab" data-w="bgeraser">bgeraser</button><button class="tab" data-w="ipindia" id="webIp">IP India</button><button class="tab on" data-w="">Hide</button></span>
+  <span id="web"><button class="tab" data-w="chatgpt">ChatGPT</button><button class="tab" data-w="meshy">Meshy</button><button class="tab" data-w="bgeraser">bgeraser</button><button class="tab" data-w="ipindia" id="webIp">IP India</button><button class="tab on" data-w="">Hide</button><button class="tab" id="extBtn" title="ChatGPT and Meshy inside this page">Chrome extension</button></span>
 </header>
 <main>
 <!-- DEMO: one screen -->
@@ -209,23 +209,37 @@ body.demo #pD{display:block}
 </div>
 <div id="pwBox" style="position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:10"><div class="card" style="width:320px"><h3>Inside view</h3>
   <input type="password" id="pwIn" placeholder="Password"><div class="bad" id="pwMsg"></div><div class="row"><button class="b p" id="pwOk">Open</button><button class="b" id="pwX">Cancel</button></div></div></div>
+<div id="extBox" style="position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:11"><div class="card" style="width:min(92vw,560px);max-height:90vh;overflow:auto">
+  <h3>Chrome extension (ChatGPT and Meshy inside this page)</h3>
+  <div id="extState" class="mut">Checking…</div>
+  <div id="extHow" style="margin-top:8px">
+    <div class="row"><a class="b p" id="extDl" href="../extension/Design_Filing_Studio_Extension.zip" download style="text-decoration:none">Download the extension (zip)</a></div>
+    <ol style="margin:8px 0 0 18px;padding:0;line-height:1.5">
+      <li>Unzip it into a folder you will keep (keep <b>manifest.json</b> directly inside that folder).</li>
+      <li>In Chrome or Edge open <b>chrome://extensions</b> and turn on <b>Developer mode</b>.</li>
+      <li>Click <b>Load unpacked</b> and choose the folder.</li>
+      <li>Come back here, reload this page and click this button again: it should say “Connected”.</li>
+    </ol>
+    <div class="mut" style="margin-top:6px">Chrome and Edge only. Log in to ChatGPT and Meshy in their own tabs as usual.</div>
+  </div>
+  <div class="row"><button class="b" id="extX">Close</button></div></div></div>
 <div id="modal"><div class="box"><h3 id="mT"></h3><div class="ch" id="mC"></div><div class="row"><button class="b" id="mX">Cancel</button></div></div></div>
-<script src="template-data.js?v=20261205b"></script>
-<script src="vendor-data.js?v=20261205b"></script>
-<script src="inline-workers.js?v=20261205b"></script>
-<script src="host-android.js?v=20261205b"></script>
-<script src="host-web.js?v=20261205b"></script>
-<script src="../vendor/jszip.min.js?v=20261205b"></script>
-<script src="../vendor/pdf.min.js?v=20261205b"></script>
-<script src="../vendor/tess/tesseract.min.js?v=20261205b"></script>
-<script src="../vendor/docx.iife.js?v=20261205b"></script>
-<script src="../lib/parse.js?v=20261205b"></script>
-<script src="../lib/lookup.js?v=20261205b"></script>
-<script src="../lib/sig.js?v=20261205b"></script>
-<script src="../lib/sheet.js?v=20261205b"></script>
-<script src="../lib/disclosure.js?v=20261205b"></script>
-<script src="readers.js?v=20261205b"></script>
-<script src="output.js?v=20261205b"></script>
-<script src="imaging.js?v=20261205b"></script>
-<script src="app.js?v=20261205b"></script>
+<script src="template-data.js?v=20261205c"></script>
+<script src="vendor-data.js?v=20261205c"></script>
+<script src="inline-workers.js?v=20261205c"></script>
+<script src="host-android.js?v=20261205c"></script>
+<script src="host-web.js?v=20261205c"></script>
+<script src="../vendor/jszip.min.js?v=20261205c"></script>
+<script src="../vendor/pdf.min.js?v=20261205c"></script>
+<script src="../vendor/tess/tesseract.min.js?v=20261205c"></script>
+<script src="../vendor/docx.iife.js?v=20261205c"></script>
+<script src="../lib/parse.js?v=20261205c"></script>
+<script src="../lib/lookup.js?v=20261205c"></script>
+<script src="../lib/sig.js?v=20261205c"></script>
+<script src="../lib/sheet.js?v=20261205c"></script>
+<script src="../lib/disclosure.js?v=20261205c"></script>
+<script src="readers.js?v=20261205c"></script>
+<script src="output.js?v=20261205c"></script>
+<script src="imaging.js?v=20261205c"></script>
+<script src="app.js?v=20261205c"></script>
 </body></html>

@@ -1,7 +1,7 @@
 // Browser (HTML version): the same window.host as on Windows, given by the app through window.Android (answers come back via window.__cb).
 (function () {
   if (window.Android || window.host || window.process) return;   // plain browser only
-  const NOAUTO = 'The browser version cannot drive ChatGPT by itself. Use your OpenAI key (Settings → “Use my OpenAI key”), or open ChatGPT in a new tab and paste the pictures and answer back.';
+  const NOAUTO = 'To use ChatGPT here, install the Chrome extension (click “Chrome extension” at the top right). Or use your OpenAI key (Settings → “Use my OpenAI key”), or open ChatGPT in a new tab and paste the pictures and answer back.';
   const dl = (name, b64) => { const a = document.createElement('a'); a.href = 'data:application/octet-stream;base64,' + b64; a.download = name; document.body.appendChild(a); a.click(); a.remove(); return name; };
   const J = t => { try { return JSON.parse(t); } catch (e) { return null; } };
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } } };
@@ -72,6 +72,7 @@
       fr.onload = async () => { for (let i = 0; i < 4; i++) { try { await raw('ping', [], 700); return res(true); } catch (e) { } } res(false); };
       setTimeout(() => res(false), 6000); document.body.appendChild(fr);
     }));
+    window.host.extCheck = async () => connect();
     const via = (fn, fallback) => async (...a) => (await connect()) ? raw(fn, a) : fallback();
     const none = () => ({ ok: false, error: NOAUTO });
     Object.assign(window.host, {
