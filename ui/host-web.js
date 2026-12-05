@@ -82,6 +82,7 @@
       meshyView: async i => ready && await ready ? raw('meshyView', [i]).catch(() => null) : null,
       stop: async () => ready && await ready ? raw('stop', []).catch(() => true) : true,
       focusSite: via('focusSite', () => true), siteUrl: via('siteUrl', () => true),
+      site: async name => { if (name && name !== 'welcome' && await connect()) { try { await raw('focusSite', [name], 15000); } catch (e) { } } return true; },
     });
   })();
 })();
