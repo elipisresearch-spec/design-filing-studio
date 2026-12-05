@@ -121,6 +121,7 @@ body.demo #pD{display:block}
 <section class="pane" id="p1">
   <div class="card"><h3>Get the 7 views</h3>
     <div class="row"><label><input type="radio" name="vsrc" value="meshy" checked> From Meshy</label><label><input type="radio" name="vsrc" value="files"> I have the view pictures</label></div>
+    <div class="row"><label><input type="checkbox" id="blackShots" checked> Make the screenshots black-background (the grey becomes pure black; dark parts of the design are kept)</label></div>
     <div class="row"><label>Order: <select id="gMethod" style="width:auto"><option value="A">A · Slides first, then ChatGPT (4 + 3 views)</option><option value="B">B · ChatGPT on each view, then slides for matching</option><option value="C">C · ChatGPT on each view alone (no slides)</option></select></label><label><input type="checkbox" id="asIs"> send the screenshots exactly as captured (no background change)</label></div>
     <div class="row"><label>Screenshots from Meshy → ChatGPT, on a: <select id="slideBg" style="width:auto"><option value="black">Black background (like the PowerPoint way)</option><option value="white">White background</option></select></label></div>
     <div id="srcMeshy">
@@ -226,22 +227,22 @@ body.demo #pD{display:block}
   </div>
   <div class="row"><button class="b" id="extX">Close</button></div></div></div>
 <div id="modal"><div class="box"><h3 id="mT"></h3><div class="ch" id="mC"></div><div class="row"><button class="b" id="mX">Cancel</button></div></div></div>
-<script src="template-data.js?v=20261206f"></script>
-<script src="vendor-data.js?v=20261206f"></script>
-<script src="inline-workers.js?v=20261206f"></script>
-<script src="host-android.js?v=20261206f"></script>
-<script src="host-web.js?v=20261206f"></script>
-<script src="../vendor/jszip.min.js?v=20261206f"></script>
-<script src="../vendor/pdf.min.js?v=20261206f"></script>
-<script src="../vendor/tess/tesseract.min.js?v=20261206f"></script>
-<script src="../vendor/docx.iife.js?v=20261206f"></script>
-<script src="../lib/parse.js?v=20261206f"></script>
-<script src="../lib/lookup.js?v=20261206f"></script>
-<script src="../lib/sig.js?v=20261206f"></script>
-<script src="../lib/sheet.js?v=20261206f"></script>
-<script src="../lib/disclosure.js?v=20261206f"></script>
-<script src="readers.js?v=20261206f"></script>
-<script src="output.js?v=20261206f"></script>
-<script src="imaging.js?v=20261206f"></script>
-<script src="app.js?v=20261206f"></script>
+<script src="template-data.js?v=20261206g"></script>
+<script src="vendor-data.js?v=20261206g"></script>
+<script src="inline-workers.js?v=20261206g"></script>
+<script src="host-android.js?v=20261206g"></script>
+<script src="host-web.js?v=20261206g"></script>
+<script src="../vendor/jszip.min.js?v=20261206g"></script>
+<script src="../vendor/pdf.min.js?v=20261206g"></script>
+<script src="../vendor/tess/tesseract.min.js?v=20261206g"></script>
+<script src="../vendor/docx.iife.js?v=20261206g"></script>
+<script src="../lib/parse.js?v=20261206g"></script>
+<script src="../lib/lookup.js?v=20261206g"></script>
+<script src="../lib/sig.js?v=20261206g"></script>
+<script src="../lib/sheet.js?v=20261206g"></script>
+<script src="../lib/disclosure.js?v=20261206g"></script>
+<script src="readers.js?v=20261206g"></script>
+<script src="output.js?v=20261206g"></script>
+<script src="imaging.js?v=20261206g"></script>
+<script src="app.js?v=20261206g"></script>
 </body></html>

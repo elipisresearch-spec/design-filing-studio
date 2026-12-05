@@ -143,6 +143,8 @@
     if (black) { x.fillStyle = '#000'; x.fillRect(0, 0, o.width, o.height); }
     x.drawImage(t, pad, pad); return o.toDataURL('image/png');
   }
+  // the whole screenshot with its background turned pure black (dark parts of the object are kept)
+  async function blackBg(src) { return bgToWhite(await toCanvas(src), 22, 0).toDataURL('image/png'); }
   const b64 = url => url.split(',')[1];
-  window.Imaging = { onColour, slide, split, whiteView, trimmed, toCanvas, b64, loadImg };
+  window.Imaging = { blackBg, onColour, slide, split, whiteView, trimmed, toCanvas, b64, loadImg };
 })();

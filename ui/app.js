@@ -361,7 +361,7 @@ $('mGo').onclick = async () => {
   $('mGo').disabled = false; meshyRunning = false; busy(-1);
 };
 dropZone($('drop1'), $('file1'), async f => { f = f.filter(x => /^image\//.test(x.type)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); const u = []; for (const x of f.slice(0, 7)) u.push(await fileUrl(x)); setViews(u); });
-function setViews(urls) { V = urls.map(u => ({ orig: u, enh: null, use: 'orig' })); if (V.length !== 7) log(`Got ${V.length} view(s); 7 are expected.`); else log('7 views ready.'); render1(); }
+async function setViews(urls) { if ($('blackShots').checked) { const b = []; for (const u of urls) { try { b.push(await Imaging.blackBg(u)); } catch (e) { b.push(u); } } urls = b; } V = urls.map(u => ({ orig: u, enh: null, use: 'orig' })); if (V.length !== 7) log(`Got ${V.length} view(s); 7 are expected.`); else log('7 views ready.'); render1(); }
 function render1() {
   $('v1').hidden = !V.length;
   $('vgrid').innerHTML = V.map((v, i) => `<div class="view"><div class="t">${i + 1}. ${VIEW_TITLES[i] || 'View'}</div>
@@ -470,17 +470,16 @@ function check2() {
   $('chk2').innerHTML = c.map(([ok, t]) => `<div class="${ok ? 'okc' : 'bad'}">${ok ? '✓' : '•'} ${esc(t)}</div>`).join('');
 }
 // ---- Design Disclosure: the 4-part description ----
-const DESC_PROMPT = a => `Write the description for a design registration form for the article "${a}" (the attached picture shows it). Total about 200 words (between 190 and 225 is fine). Use exactly these four subheadings, each on its own line followed by its text:\nDescription of Article:\nPurpose/Use of Article:\nFunctionality:\nAdvantages:\nWrite original sentences in plain formal English. Do not refer to the picture, figures or views (no "as shown", no "the image"). No title, no other headings, no notes, no additional information.`;
+const DESC_PROMPT = a => `Write the description for a design registration form for the article "${a}". Total about 200 words (between 190 and 225 is fine). Use exactly these four subheadings, each on its own line followed by its text:\nDescription of Article:\nPurpose/Use of Article:\nFunctionality:\nAdvantages:\nWrite original sentences in plain formal English. Do not refer to the picture, figures or views (no "as shown", no "the image"). No title, no other headings, no notes, no additional information.`;
 const words = t => (String(t).replace(/Description of Article:|Purpose\/Use of Article:|Functionality:|Advantages:/gi, '').match(/\S+/g) || []).length;
 function showDescCount() { const n = words($('descTxt').value); $('descN').textContent = n ? n + ' words' : ''; }
 $('descTxt').oninput = showDescCount;
 async function writeDesc() {
-  const article = $('article').value.trim(); if (!article || !V.length) { log('The article name and the views are needed first.'); return false; }
-  const view = V[0].enh || await Imaging.whiteView(V[0].orig);
+  const article = $('article').value.trim(); if (!article) { log('Type the article name first.'); return false; }
   $('descGo').disabled = true;
   try {
     log('Writing the description…');
-    let r = await chatgpt([{ name: 'perspective.png', url: view }], DESC_PROMPT(article));
+    let r = await chatgpt([], DESC_PROMPT(article));
     let sec = Disclosure.sectionsFrom(r.text), t = fmtDesc(sec);
     if (Object.keys(sec).length === 4 && (words(t) < 170 || words(t) > 235)) {
       r = await chatgpt([], `That has ${words(t)} words. Rewrite it to about 200 words in total (190–225 is fine), same four subheadings, nothing else.`, { newChat: false });
@@ -488,7 +487,7 @@ async function writeDesc() {
     }
     if (Object.keys(Disclosure.sectionsFrom(t)).length < 4) {
       log('The description did not come in the 4 parts; asking again…');
-      r = await chatgpt([{ name: 'perspective.png', url: view }], DESC_PROMPT(article) + '\nAll four subheadings are required, each followed by 2–3 sentences.');
+      r = await chatgpt([], DESC_PROMPT(article) + '\nAll four subheadings are required, each followed by 2–3 sentences.');
       const s3 = Disclosure.sectionsFrom(r.text); if (Object.keys(s3).length === 4) t = fmtDesc(s3);
     }
     if (Object.keys(Disclosure.sectionsFrom(t)).length < 4) { log('The description is missing a part: ' + String(r.text || '').slice(0, 160) + ' — please complete it in the box.'); $('descTxt').value = t; showDescCount(); return false; }
