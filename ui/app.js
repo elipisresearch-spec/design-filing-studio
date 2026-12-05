@@ -377,9 +377,10 @@ async function setUse(i, u) { const v = V[i]; if ((u === 'owhite' || u === 'obla
 const finalView = async v => v.use === 'enh' && v.enh ? v.enh : (v.use === 'owhite' || v.use === 'oblack') && v[v.use] ? v[v.use] : await Imaging.whiteView(v.orig);
 
 // one part (a slide of up to 4 views) → ChatGPT → split back. Returns true when every view came back cleanly.
-async function enhancePart(idx, label, firstPrompt, sameChat) {
-  const black = $('slideBg').value === 'black';
-  const sl = await Imaging.slide(idx.map(i => V[i].orig), 1920, 1080, black);
+const bgMode = () => $('asIs').checked ? 'asis' : $('slideBg').value;
+async function enhancePart(idx, label, firstPrompt, sameChat, srcKey = 'orig') {
+  const mode = srcKey === 'enh' ? 'white' : bgMode(), black = mode !== 'white';
+  const sl = await Imaging.slide(idx.map(i => V[i][srcKey]), 1920, 1080, mode);
   const img = [{ name: label + '.jpg', url: sl.jpeg }];
   const tries = [{ p: firstPrompt, newChat: !sameChat }, { p: FIRM.views(idx.length, black), newChat: true }, { p: FIRM.views(idx.length, black) + ' Important: exactly ' + idx.length + ' views, each in its own place.', newChat: true }];
   for (let t = 0; t < tries.length; t++) {
@@ -397,7 +398,7 @@ async function enhancePart(idx, label, firstPrompt, sameChat) {
   render1(); return false;
 }
 async function redoOne(i) {
-  const u = await Imaging.whiteView((await Imaging.trimmed(V[i].orig)).toDataURL('image/png'));
+  const m = bgMode(), u = m === 'white' ? await Imaging.whiteView((await Imaging.trimmed(V[i].orig)).toDataURL('image/png')) : (await Imaging.trimmed(V[i].orig, m)).toDataURL('image/png');
   log(`${VIEW_TITLES[i]} view: sending alone to ChatGPT…`);
   try { const r = await chatgpt([{ name: VIEW_TITLES[i] + '.png', url: u }], FIRM.one, { size: '1024x1024' });
     const g = await pick(VIEW_TITLES[i] + ': which one?', r.images || []);
@@ -405,8 +406,27 @@ async function redoOne(i) {
     V[i].enh = await Imaging.whiteView(g); V[i].use = 'enh'; render1(); log('  done.');
   } catch (e) { log('  ' + e.message); }
 }
+async function enhanceEach() {   // method C (and the first step of B): every view alone
+  for (let i = 0; i < V.length && !STOP; i++) await redoOne(i);
+}
 async function enhance(all) {
   if (V.length < 2) return log('Get the views first.');
+  const method = $('gMethod').value;
+  if (method !== 'A') {
+    $('enh').disabled = $('enhAll').disabled = true;
+    if (all) V.forEach(v => { v.enh = null; v.use = 'orig'; });
+    for (let i = 0; i < V.length && !STOP; i++) if (!V[i].enh) await redoOne(i);
+    if (method === 'B' && V.every(v => v.enh) && !STOP) {
+      log('Second pass: the finished views go on slides so ChatGPT can make them match each other…');
+      const keep = V.map(v => v.enh), p1 = [0, 1, 2, 3].filter(i => i < V.length), p2 = [4, 5, 6].filter(i => i < V.length);
+      const ok1 = await enhancePart(p1, 'Part 1', P.v1, false, 'enh');
+      if (p2.length) await enhancePart(p2, 'Part 2', ok1 ? P.v2 : P.v1, ok1, 'enh');
+      V.forEach((v, i) => { if (!v.enh) v.enh = keep[i]; });
+    }
+    log(V.every(v => v.enh) ? 'All views done. Check each one; use the menu or Redo where needed.' : 'Some views could not be done; they stay as the original.');
+    $('enh').disabled = $('enhAll').disabled = false; render1(); return;
+  }
+
   $('enh').disabled = $('enhAll').disabled = true;
   if (all) V.forEach(v => { v.enh = null; v.use = 'orig'; });
   const p1 = [0, 1, 2, 3].filter(i => i < V.length), p2 = [4, 5, 6].filter(i => i < V.length);

@@ -54,11 +54,15 @@
       const px = p % W; if (px > 0) st.push(p - 1); if (px < W - 1) st.push(p + 1); if (p >= W) st.push(p - W); if (p < W * (H - 1)) st.push(p + W); }
     x.putImageData(im, 0, 0); return c;
   }
-  async function trimmed(src, black) { const c = bgToWhite(await toCanvas(src), 22, black ? 0 : 255); const b = contentBox(c) || { x: 0, y: 0, w: c.width, h: c.height }; const o = canvas(b.w, b.h); if (black) { const q = o.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, b.w, b.h); } o.getContext('2d').drawImage(c, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h); return o; }
+  async function trimmed(src, mode) {
+    const asis = mode === 'asis', black = mode === true || mode === 'black';
+    const c0 = await toCanvas(src), c = asis ? c0 : bgToWhite(c0, 22, black ? 0 : 255), b = contentBox(c) || { x: 0, y: 0, w: c.width, h: c.height }; const o = canvas(b.w, b.h);
+    if (black || asis) { const q = o.getContext('2d'), bc = asis ? bgColour(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, c.width, c.height).map(Math.round) : [0, 0, 0]; q.fillStyle = `rgb(${bc})`; q.fillRect(0, 0, b.w, b.h); } o.getContext('2d').drawImage(c, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h); return o; }
 
   // views on a white 16:9 slide, 2 x 2, with clear space between them (Part 1 = 4 views, Part 2 = the rest)
   async function slide(srcs, W = 1920, H = 1080, black = false) {
-    const c = canvas(W, H), x = c.getContext('2d'); if (black) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); }
+    const c = canvas(W, H), x = c.getContext('2d');
+    if (black === 'asis') { const f = await toCanvas(srcs[0]); x.fillStyle = `rgb(${bgColour(f.getContext('2d').getImageData(0, 0, f.width, f.height).data, f.width, f.height).map(Math.round)})`; x.fillRect(0, 0, W, H); } else if (black === true || black === 'black') { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); }
     const cols = srcs.length > 1 ? 2 : 1, rows = Math.ceil(srcs.length / cols);
     const gap = 110, cw = (W - gap * (cols + 1)) / cols, ch = (H - gap * (rows + 1)) / rows, cells = [];
     for (let i = 0; i < srcs.length; i++) {
