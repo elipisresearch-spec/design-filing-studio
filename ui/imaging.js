@@ -24,24 +24,25 @@
   }
   // a view trimmed to its object (Meshy views have a grey or dark background)
   // the plain background (colour of the border) that touches the edge becomes white
-  function bgToWhite(c, tol = 22) {
+  function bgToWhite(c, tol = 22, fill = 255) {
     const W = c.width, H = c.height, x = c.getContext('2d'), im = x.getImageData(0, 0, W, H), d = im.data, bg = bgColour(d, W, H);
-    if (bg.every(v => v > 245)) return c;
+    if (fill === 255 ? bg.every(v => v > 245) : bg.every(v => v < 10)) return c;
     const near = p => { const i = p * 4; return Math.abs(d[i] - bg[0]) < tol && Math.abs(d[i + 1] - bg[1]) < tol && Math.abs(d[i + 2] - bg[2]) < tol; };
     const seen = new Uint8Array(W * H), st = [];
     for (let i = 0; i < W; i++) st.push(i, (H - 1) * W + i); for (let j = 0; j < H; j++) st.push(j * W, j * W + W - 1);
-    while (st.length) { const p = st.pop(); if (seen[p] || !near(p)) continue; seen[p] = 1; const i = p * 4; d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 255;
+    while (st.length) { const p = st.pop(); if (seen[p] || !near(p)) continue; seen[p] = 1; const i = p * 4; d[i] = d[i + 1] = d[i + 2] = fill; d[i + 3] = 255;
       const px = p % W; if (px > 0) st.push(p - 1); if (px < W - 1) st.push(p + 1); if (p >= W) st.push(p - W); if (p < W * (H - 1)) st.push(p + W); }
     x.putImageData(im, 0, 0); return c;
   }
-  async function trimmed(src) { const c = bgToWhite(await toCanvas(src)); const b = contentBox(c) || { x: 0, y: 0, w: c.width, h: c.height }; const o = canvas(b.w, b.h); o.getContext('2d').drawImage(c, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h); return o; }
+  async function trimmed(src, black) { const c = bgToWhite(await toCanvas(src), 22, black ? 0 : 255); const b = contentBox(c) || { x: 0, y: 0, w: c.width, h: c.height }; const o = canvas(b.w, b.h); if (black) { const q = o.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, b.w, b.h); } o.getContext('2d').drawImage(c, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h); return o; }
 
   // views on a white 16:9 slide, 2 x 2, with clear space between them (Part 1 = 4 views, Part 2 = the rest)
-  async function slide(srcs, W = 1920, H = 1080) {
-    const c = canvas(W, H), x = c.getContext('2d'), cols = srcs.length > 1 ? 2 : 1, rows = Math.ceil(srcs.length / cols);
+  async function slide(srcs, W = 1920, H = 1080, black = false) {
+    const c = canvas(W, H), x = c.getContext('2d'); if (black) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); }
+    const cols = srcs.length > 1 ? 2 : 1, rows = Math.ceil(srcs.length / cols);
     const gap = 110, cw = (W - gap * (cols + 1)) / cols, ch = (H - gap * (rows + 1)) / rows, cells = [];
     for (let i = 0; i < srcs.length; i++) {
-      const v = await trimmed(srcs[i]), r = Math.floor(i / cols), col = i % cols;
+      const v = await trimmed(srcs[i], black), r = Math.floor(i / cols), col = i % cols;
       const inRow = r === rows - 1 ? srcs.length - r * cols : cols, off = (cols - inRow) * (cw + gap) / 2;
       const k = Math.min(cw / v.width, ch / v.height), w = v.width * k, h = v.height * k;
       const X = gap + off + col * (cw + gap) + (cw - w) / 2, Y = gap + r * (ch + gap) + (ch - h) / 2;

@@ -14,7 +14,7 @@ const PROMPTS = {
 // firmer prompts used only when the first answer is poor
 const FIRM = {
   sig: n => `Take the ${n} signatures from the attached file only. Draw ONE image here in the chat (no file attachment, no download link): each signature on a pure white background (#FFFFFF), no shadows, and under each signature only that person's name in clear black text (2 lines if long). No numbers, no addresses, no designations, no borders. ${n > 6 ? 'Put them in 2 rows.' : 'Put all of them in a single row.'}`,
-  views: n => `This picture shows ${n} separate views of ONE product. Produce the same picture at higher resolution: keep every view in exactly the same position and size, keep clear white space between the views, do not merge them, do not add or remove views. Do not change the shape, proportions or details. Make the colours and materials consistent across all views. Background pure white (#FFFFFF), no shadows, no floor, no text.`,
+  views: (n, black) => `This picture shows ${n} separate views of ONE product${black ? ' on a black background' : ''}. Produce the same picture at higher resolution: keep every view in exactly the same position and size, keep clear space between the views, do not merge them, do not add or remove views. Do not change the shape, proportions or details. Make the colours and materials consistent across all views. Background pure white (#FFFFFF), no shadows, no floor, no text.`,
   one: 'This is one view of a product. Return the same view at higher resolution, same shape, same proportions, same details and colours. Background pure white (#FFFFFF), no shadow, no floor, no text, object centred.',
 };
 let P = { ...PROMPTS };
@@ -376,9 +376,10 @@ const viewUrl = v => v.use === 'enh' && v.enh ? v.enh : v.orig;
 
 // one part (a slide of up to 4 views) → ChatGPT → split back. Returns true when every view came back cleanly.
 async function enhancePart(idx, label, firstPrompt, sameChat) {
-  const sl = await Imaging.slide(idx.map(i => V[i].orig));
+  const black = $('slideBg').value === 'black';
+  const sl = await Imaging.slide(idx.map(i => V[i].orig), 1920, 1080, black);
   const img = [{ name: label + '.jpg', url: sl.jpeg }];
-  const tries = [{ p: firstPrompt, newChat: !sameChat }, { p: FIRM.views(idx.length), newChat: true }, { p: FIRM.views(idx.length) + ' Important: exactly ' + idx.length + ' views, each in its own place.', newChat: true }];
+  const tries = [{ p: firstPrompt, newChat: !sameChat }, { p: FIRM.views(idx.length, black), newChat: true }, { p: FIRM.views(idx.length, black) + ' Important: exactly ' + idx.length + ' views, each in its own place.', newChat: true }];
   for (let t = 0; t < tries.length; t++) {
     log(`${label}: ${t ? 'trying again with a firmer prompt' : 'sending to ChatGPT'}…`);
     try {
