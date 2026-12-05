@@ -361,7 +361,7 @@ $('mGo').onclick = async () => {
   $('mGo').disabled = false; meshyRunning = false; busy(-1);
 };
 dropZone($('drop1'), $('file1'), async f => { f = f.filter(x => /^image\//.test(x.type)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); const u = []; for (const x of f.slice(0, 7)) u.push(await fileUrl(x)); setViews(u); });
-async function setViews(urls) { if ($('blackShots').checked) { const b = []; for (const u of urls) { try { b.push(await Imaging.blackBg(u)); } catch (e) { b.push(u); } } urls = b; } V = urls.map(u => ({ orig: u, enh: null, use: 'orig' })); if (V.length !== 7) log(`Got ${V.length} view(s); 7 are expected.`); else log('7 views ready.'); render1(); }
+function setViews(urls) { V = urls.map(u => ({ orig: u, enh: null, use: 'orig' })); if (V.length !== 7) log(`Got ${V.length} view(s); 7 are expected.`); else log('7 views ready.'); render1(); }
 function render1() {
   $('v1').hidden = !V.length;
   $('vgrid').innerHTML = V.map((v, i) => `<div class="view"><div class="t">${i + 1}. ${VIEW_TITLES[i] || 'View'}</div>
@@ -377,9 +377,9 @@ async function setUse(i, u) { const v = V[i]; if ((u === 'owhite' || u === 'obla
 const finalView = async v => v.use === 'enh' && v.enh ? v.enh : (v.use === 'owhite' || v.use === 'oblack') && v[v.use] ? v[v.use] : await Imaging.whiteView(v.orig);
 
 // one part (a slide of up to 4 views) → ChatGPT → split back. Returns true when every view came back cleanly.
-const bgMode = () => $('asIs').checked ? 'asis' : $('slideBg').value;
+const bgMode = () => $('slideBg').value;
 async function enhancePart(idx, label, firstPrompt, sameChat, srcKey = 'orig') {
-  const mode = srcKey === 'enh' ? 'white' : bgMode(), black = mode !== 'white';
+  const mode = srcKey === 'enh' ? 'white' : bgMode(), black = mode === 'black';
   const sl = await Imaging.slide(idx.map(i => V[i][srcKey]), 1920, 1080, mode);
   const img = [{ name: label + '.jpg', url: sl.jpeg }];
   const tries = [{ p: firstPrompt, newChat: !sameChat }, { p: FIRM.views(idx.length, black), newChat: true }, { p: FIRM.views(idx.length, black) + ' Important: exactly ' + idx.length + ' views, each in its own place.', newChat: true }];
@@ -438,7 +438,7 @@ async function enhance(all) {
   log(V.every(v => v.enh) ? 'All views enhanced. Check each one; pick "Original" or "Redo" where needed.' : 'Some views could not be enhanced; they stay as the original.');
   $('enh').disabled = $('enhAll').disabled = false;
 }
-$('noGpt').onclick = async () => { if (V.length < 1) return log('Get the views first.'); const k = $('slideBg').value === 'black' ? 'oblack' : 'owhite'; for (let i = 0; i < V.length; i++) await setUse(i, k); render1(); log('Views set to the Meshy screenshots on ' + (k === 'oblack' ? 'black' : 'white') + ' (no ChatGPT). You can still change any view.'); };
+$('noGpt').onclick = async () => { if (V.length < 1) return log('Get the views first.'); const k = $('slideBg').value === 'black' ? 'oblack' : $('slideBg').value === 'white' ? 'owhite' : 'orig'; for (let i = 0; i < V.length; i++) await setUse(i, k); render1(); log('Views set to the Meshy screenshots' + (k === 'oblack' ? ' on black' : k === 'owhite' ? ' on white' : ' as captured') + ' (no ChatGPT). You can still change any view.'); };
 $('enh').onclick = () => enhance(false); $('enhAll').onclick = () => enhance(true);
 $('saveViews').onclick = async () => {
   const files = await Promise.all(V.map(async (v, i) => ({ name: `${i + 1} ${VIEW_TITLES[i]} view.png`, b64: Imaging.b64(await finalView(v)) })));
