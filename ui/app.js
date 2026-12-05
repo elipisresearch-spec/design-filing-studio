@@ -32,7 +32,7 @@ document.querySelectorAll('header .tab[data-p]').forEach(b => b.onclick = () => 
 });
 function web(name) {
   document.querySelectorAll('#web .tab').forEach(x => x.classList.toggle('on', x.dataset.w === name));
-  document.documentElement.style.setProperty('--lw', window.DEMO || (name && !window.Android) ? '44%' : '100%');
+  document.documentElement.style.setProperty('--lw', window.DEMO || (name && !window.Android && !HOST.isWeb) ? '44%' : '100%');
   HOST.site(name);
 }
 document.querySelectorAll('#web .tab').forEach(b => b.onclick = () => web(b.dataset.w));
