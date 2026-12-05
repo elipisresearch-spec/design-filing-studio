@@ -133,6 +133,12 @@
     x.putImageData(im, 0, 0); return c;
   }
   async function whiteView(src) { const c = await toCanvas(src); const b = contentBox(c) || { x: 0, y: 0, w: c.width, h: c.height }; return cleanCrop(c, b); }
+  // the original screenshot cleaned and centred on pure white or pure black (dark parts of the object are kept)
+  async function onColour(src, black) {
+    const t = await trimmed(src, black), pad = Math.round(Math.max(t.width, t.height) * 0.06), o = canvas(t.width + pad * 2, t.height + pad * 2, !black), x = o.getContext('2d');
+    if (black) { x.fillStyle = '#000'; x.fillRect(0, 0, o.width, o.height); }
+    x.drawImage(t, pad, pad); return o.toDataURL('image/png');
+  }
   const b64 = url => url.split(',')[1];
-  window.Imaging = { slide, split, whiteView, trimmed, toCanvas, b64, loadImg };
+  window.Imaging = { onColour, slide, split, whiteView, trimmed, toCanvas, b64, loadImg };
 })();

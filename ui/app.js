@@ -365,14 +365,16 @@ function setViews(urls) { V = urls.map(u => ({ orig: u, enh: null, use: 'orig' }
 function render1() {
   $('v1').hidden = !V.length;
   $('vgrid').innerHTML = V.map((v, i) => `<div class="view"><div class="t">${i + 1}. ${VIEW_TITLES[i] || 'View'}</div>
-    <img src="${v.use === 'enh' && v.enh ? v.enh : v.orig}">
-    <div class="row"><select data-u="${i}"><option value="orig"${v.use === 'orig' ? ' selected' : ''}>Original</option>${v.enh ? `<option value="enh"${v.use === 'enh' ? ' selected' : ''}>ChatGPT</option>` : ''}</select>
+    <img src="${viewUrl(v)}">
+    <div class="row"><select data-u="${i}"><option value="orig"${v.use === 'orig' ? ' selected' : ''}>Original</option><option value="owhite"${v.use === 'owhite' ? ' selected' : ''}>Original on white</option><option value="oblack"${v.use === 'oblack' ? ' selected' : ''}>Original on black</option>${v.enh ? `<option value="enh"${v.use === 'enh' ? ' selected' : ''}>ChatGPT</option>` : ''}</select>
     <button class="b" data-redo="${i}" title="Send only this view to ChatGPT again">Redo</button><button class="b" data-bge="${i}" title="Clean this view on bgeraser.com">bg</button></div></div>`).join('');
-  $('vgrid').querySelectorAll('[data-u]').forEach(s => s.onchange = () => { V[+s.dataset.u].use = s.value; render1(); });
+  $('vgrid').querySelectorAll('[data-u]').forEach(s => s.onchange = async () => { await setUse(+s.dataset.u, s.value); render1(); });
   $('vgrid').querySelectorAll('[data-redo]').forEach(b => b.onclick = () => redoOne(+b.dataset.redo));
   $('vgrid').querySelectorAll('[data-bge]').forEach(b => b.onclick = () => toBgeraser(+b.dataset.bge));
 }
-const viewUrl = v => v.use === 'enh' && v.enh ? v.enh : v.orig;
+const viewUrl = v => v.use === 'enh' && v.enh ? v.enh : (v.use === 'owhite' || v.use === 'oblack') && v[v.use] ? v[v.use] : v.orig;
+async function setUse(i, u) { const v = V[i]; if ((u === 'owhite' || u === 'oblack') && !v[u]) { try { v[u] = await Imaging.onColour(v.orig, u === 'oblack'); } catch (e) { log('  ' + e.message); u = 'orig'; } } v.use = u; }
+const finalView = async v => v.use === 'enh' && v.enh ? v.enh : (v.use === 'owhite' || v.use === 'oblack') && v[v.use] ? v[v.use] : await Imaging.whiteView(v.orig);
 
 // one part (a slide of up to 4 views) → ChatGPT → split back. Returns true when every view came back cleanly.
 async function enhancePart(idx, label, firstPrompt, sameChat) {
@@ -416,9 +418,10 @@ async function enhance(all) {
   log(V.every(v => v.enh) ? 'All views enhanced. Check each one; pick "Original" or "Redo" where needed.' : 'Some views could not be enhanced; they stay as the original.');
   $('enh').disabled = $('enhAll').disabled = false;
 }
+$('noGpt').onclick = async () => { if (V.length < 1) return log('Get the views first.'); const k = $('slideBg').value === 'black' ? 'oblack' : 'owhite'; for (let i = 0; i < V.length; i++) await setUse(i, k); render1(); log('Views set to the Meshy screenshots on ' + (k === 'oblack' ? 'black' : 'white') + ' (no ChatGPT). You can still change any view.'); };
 $('enh').onclick = () => enhance(false); $('enhAll').onclick = () => enhance(true);
 $('saveViews').onclick = async () => {
-  const files = await Promise.all(V.map(async (v, i) => ({ name: `${i + 1} ${VIEW_TITLES[i]} view.png`, b64: Imaging.b64(v.use === 'enh' && v.enh ? v.enh : await Imaging.whiteView(v.orig)) })));
+  const files = await Promise.all(V.map(async (v, i) => ({ name: `${i + 1} ${VIEW_TITLES[i]} view.png`, b64: Imaging.b64(await finalView(v)) })));
   const d = await HOST.saveFolder('Views - ' + ($('article').value.trim() || 'design'), files); if (d) log('Saved in ' + d);
 };
 // bgeraser: open the site, the user uploads + downloads; the download comes back here
@@ -510,7 +513,7 @@ $('make2').onclick = async () => {
   if (wantSig && !sigUrl) log('No signature sheet, so the sheets with signatures are skipped.');
   const article = $('article').value.trim().toUpperCase();
   const views = [];
-  for (const v of V) views.push(Imaging.b64(v.use === 'enh' && v.enh ? v.enh : await Imaging.whiteView(v.orig)));
+  for (const v of V) views.push(Imaging.b64(await finalView(v)));
   const extra = views.map((b, i) => ({ name: `${i + 1} ${VIEW_TITLES[i]} view.png`, b64: b }));
   if (sigUrl) extra.push({ name: 'Signature sheet.png', b64: Imaging.b64(sigUrl) });
   if ($('listOut').value.trim()) extra.push({ name: 'Applicants.txt', b64: btoa(unescape(encodeURIComponent($('listOut').value))) });
