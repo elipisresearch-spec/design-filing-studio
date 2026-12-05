@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;font:15px/1.5 "Segoe UI",Arial,sans-serif;color:#1d2330;background:linear-gradient(160deg,#eef3ff,#f7f9fc 55%,#eef6f1)}
+.w{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;box-sizing:border-box}
+.r{width:120px;height:120px;border-radius:50%;border:8px solid #dfe6f5;border-top-color:#1f5eff;animation:s 1.4s linear infinite;margin-bottom:26px}
+.idle .r{animation:none;border-top-color:#dfe6f5}
+h2{margin:0 0 6px;font-size:20px;font-weight:600}p{margin:0;color:#667085;max-width:440px}
+@keyframes s{to{transform:rotate(360deg)}}
+.wel{max-width:560px;text-align:left}.wel h2{font-size:22px;margin-bottom:14px}.st{display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:#1f5eff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.st b{display:block}.st span{color:#667085;font-size:14px}
+</style></head><body class="idle"><div class="w" id="welcome" style="display:none"><div class="wel">
+<h2>Start here</h2>
+<div class="st"><div class="n">0</div><div><b>Applicants</b><span>On the left, drop the applicant file (PDF / Word / picture) and click <i>Read applicants</i>. The list and the signature sheet are made for you.</span></div></div>
+<div class="st"><div class="n">1</div><div><b>Views</b><span>Open <i>1 · Views</i>: choose the basic design picture and click <i>Get views</i> (or drop your 7 view pictures). Type the article name and click <i>Enhance</i>.</span></div></div>
+<div class="st"><div class="n">2</div><div><b>Sheets</b><span>Open <i>2 · Sheets</i> and click <i>Make all</i>: both representation sheets and the filled Design Disclosure form.</span></div></div>
+<div class="st"><div class="n">⚙</div><div><b>First time?</b><span>Log in once using the <i>ChatGPT</i> and <i>Meshy</i> buttons at the top.</span></div></div>
+</div></div><div class="w" id="work"><div class="r"></div><h2 id="t">Ready</h2><p id="d">Choose the applicant details, the design and the article name, then click Generate.</p></div>
+<script>
+if (location.hash === "#welcome") { document.getElementById("welcome").style.display = "flex"; document.getElementById("work").style.display = "none"; }
+
+window.say = t => { const [a, b] = String(t).split('|'); document.getElementById('t').textContent = a; document.getElementById('d').textContent = b || ''; document.body.className = /^(Ready|Done|Stopped)/.test(a) ? 'idle' : ''; };
+</script></body></html>

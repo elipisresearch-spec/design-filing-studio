@@ -1,0 +1,231 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Design Filing Studio</title>
+<style>
+:root{--ink:#1d2330;--mut:#667085;--line:#dfe3ea;--bg:#f4f5f7;--card:#fff;--acc:#1f5eff;--ok:#18794e;--bad:#c4320a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+#left{position:fixed;left:0;top:0;bottom:0;width:var(--lw,44%);display:flex;flex-direction:column;border-right:1px solid var(--line)}
+header{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-size:15px;margin-right:8px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 10px;cursor:pointer;font:inherit}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#web{display:flex;gap:4px;margin-left:auto}#web .tab{padding:4px 8px;font-size:12px}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px}
+section.pane{display:none}section.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+h3{margin:0 0 8px;font-size:14px}.mut{color:var(--mut);font-size:12.5px}
+button.b{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 12px;cursor:pointer;font:inherit}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+input[type=text],input[type=password],textarea,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;background:#fff}
+textarea{resize:vertical}
+.person{border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;display:grid;grid-template-columns:1fr 130px;gap:8px}
+.person.miss{border-color:var(--bad)}.person img{max-width:130px;max-height:60px;background:#fff;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.view{border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;font-size:12px}
+.view img{width:100%;height:110px;object-fit:contain;background:#fff;display:block}
+.view .t{font-weight:600;margin:3px 0}.view select{padding:2px;font-size:12px}
+.big{max-width:100%;border:1px solid var(--line);background:#fff}
+#log{height:120px;overflow:auto;background:#10141c;color:#cfe3d1;font:12px/1.4 Consolas,monospace;padding:6px 10px;white-space:pre-wrap}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--mut);cursor:pointer}
+.drop.hot{border-color:var(--acc);color:var(--acc)}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;background:#eef2ff;color:var(--acc);font-size:11.5px}
+.bad{color:var(--bad)}.okc{color:var(--ok)}
+#modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:9}
+#modal .box{background:#fff;border-radius:10px;padding:14px;max-width:min(92vw,900px);max-height:90vh;overflow:auto}
+#modal .ch{display:flex;gap:10px;flex-wrap:wrap}#modal .ch img{max-width:400px;max-height:260px;border:3px solid var(--line);cursor:pointer;background:#fff}
+#modal .ch img:hover{border-color:var(--acc)}
+body.demo header .tab, body.demo #web, body.demo section.pane:not(#pD), body.demo #log{display:none!important}
+body.demo #pD{display:block}
+#pD{max-width:880px;margin:0 auto}
+.stage{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.stage .ic{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.stage.run .ic{border-color:var(--acc);border-top-color:transparent;animation:sp 1s linear infinite}
+.stage.ok .ic{background:var(--ok);border-color:var(--ok);color:#fff}.stage.bad .ic{background:var(--bad);border-color:var(--bad);color:#fff}
+.stage .d{color:var(--mut);font-size:12.5px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:8px}.dgrid img{width:100%;height:90px;object-fit:contain;border:1px solid var(--line);background:#fff}
+.guide{background:#eef3ff;border-color:#cfdcff}.guide div{color:#33405a}
+.spons{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#fff,#f6f8fc)}
+.spons .sp{border-left:3px solid var(--acc);padding:2px 10px}.spons .sp b{display:block;font-size:14px}.spons .sp span{color:var(--mut);font-size:12px}
+#log:empty::before{content:"Messages from the app appear here.";color:#6b7a90}
+</style></head>
+<body>
+<div id="left">
+<header>
+  <b>Design Filing Studio</b><button class="b" id="dBack" hidden style="font-size:12px">Back to simple screen</button>
+  <button class="tab on" data-p="p0">0 · Applicants</button>
+  <button class="tab" data-p="p1">1 · Views</button>
+  <button class="tab" data-p="p2">2 · Sheets</button>
+  <button class="tab" data-p="pF" id="tabF">3 · Form-1</button>
+  <button class="tab" data-p="pS">Settings</button>
+  <span class="mut" style="font-size:11.5px">Sponsored by Jagriti Group of Institutions, Delhi &amp; UMM Matrix Innovations Pvt. Ltd., Delhi</span>
+  <button class="b" id="stopAll" hidden style="background:#c4320a;color:#fff;border-color:#c4320a;font-weight:600">■ Stop</button>
+  <span id="web"><button class="tab" data-w="chatgpt">ChatGPT</button><button class="tab" data-w="meshy">Meshy</button><button class="tab" data-w="bgeraser">bgeraser</button><button class="tab" data-w="ipindia" id="webIp">IP India</button><button class="tab on" data-w="">Hide</button></span>
+</header>
+<main>
+<!-- DEMO: one screen -->
+<section class="pane" id="pD">
+  <div class="card"><h3>New design filing</h3>
+    <div class="mut">Give the applicant details and a basic design picture. The app does the rest and gives the representation sheets.</div>
+    <div class="row" style="margin-top:10px"><b style="width:150px">Applicant details</b><button class="b" id="dApp">Choose file (PDF / Word / picture)…</button><span class="mut" id="dAppN"></span></div>
+    <div class="row"><b style="width:150px">Design picture</b><button class="b" id="dDes">Choose basic design (or 7 views)…</button><span class="mut" id="dDesN"></span></div>
+    <div class="row"><b style="width:150px">Article name</b><input type="text" id="dArt" placeholder="e.g. CHITOSAN EXTRACTION MACHINE" style="max-width:420px"></div>
+    <div class="row"><button class="b p" id="dGo">Generate representation sheets</button><span style="flex:1"></span><button class="b" id="dInside" style="font-size:12px">Inside view</button></div>
+  </div>
+  <div class="card" id="dProg" hidden><h3>Progress</h3><div id="dStages"></div><div id="dShow"></div>
+    <div class="row"><button class="b p" id="dSave" hidden>Save representation sheets</button><button class="b" id="dAgain" hidden>Try this step again</button></div></div>
+</section>
+<!-- STEP 0 -->
+<section class="pane on" id="p0">
+  <div class="card"><h3>Article name</h3>
+    <input type="text" id="article0" placeholder="Name of the article, e.g. LABORATORY CENTRIFUGE">
+  </div>
+  <div class="card"><h3>Contact and class <span class="mut">(asked once, used in the Design Disclosure form and in Form-1)</span></h3>
+    <div class="row"><input type="text" id="cEmail" placeholder="Email for official communication" style="max-width:300px"><input type="text" id="cMob" placeholder="Mobile (10 digits)" style="max-width:170px"></div>
+    <div class="row"><select id="cClass" style="max-width:420px"><option value="">Class (optional now, needed for Form-1)</option><option value="01">01 – Foodstuffs</option><option value="02">02 – Articles of clothing and haberdashery</option><option value="03">03 – Travel goods, cases, parasols and personal belongings</option><option value="04">04 – Brushware</option><option value="05">05 – Textile piecegoods, artificial and natural sheet material</option><option value="06">06 – Furnishing</option><option value="07">07 – Household goods, not elsewhere specified</option><option value="08">08 – Tools and hardware</option><option value="09">09 – Packages and containers for transport or handling of goods</option><option value="10">10 – Clocks, watches, measuring, checking and signalling instruments</option><option value="11">11 – Articles of adornment</option><option value="12">12 – Means of transport or hoisting</option><option value="13">13 – Equipment for production, distribution or transformation of electricity</option><option value="14">14 – Recording, communication or information retrieval equipment</option><option value="15">15 – Machines, not elsewhere specified</option><option value="16">16 – Photographic, cinematographic and optical apparatus</option><option value="17">17 – Musical instruments</option><option value="18">18 – Printing and office machinery</option><option value="19">19 – Stationery, office equipment, artists&#39; and teaching materials</option><option value="20">20 – Sales and advertising equipment, signs</option><option value="21">21 – Games, toys, tents and sports goods</option><option value="22">22 – Arms, pyrotechnic articles, hunting, fishing and pest killing</option><option value="23">23 – Fluid distribution, sanitary, heating, ventilation and air-conditioning equipment</option><option value="24">24 – Medical and laboratory equipment</option><option value="25">25 – Building units and construction elements</option><option value="26">26 – Lighting apparatus</option><option value="27">27 – Tobacco and smokers&#39; supplies</option><option value="28">28 – Pharmaceutical and cosmetic products, toilet articles</option><option value="29">29 – Devices against fire hazards, for accident prevention and rescue</option><option value="30">30 – Articles for the care and handling of animals</option><option value="31">31 – Machines and appliances for preparing food or drink</option><option value="32">32 – Graphic symbols, logos, surface patterns, ornamentation</option></select><input type="text" id="cSub" placeholder="Subclass e.g. 02" style="max-width:130px"></div>
+    <div class="mut">If the applicant file has an email or phone, it is filled in for you. You can change it any time.</div>
+  </div>
+  <div class="card"><h3>Applicant details</h3>
+    <div class="drop" id="drop0">Drop Word, PDF or screenshot files here, or click to choose</div>
+    <input type="file" id="file0" multiple accept=".docx,.doc,.rtf,.odt,.pdf,.png,.jpg,.jpeg,.webp,.bmp,.txt" hidden>
+    <div class="mut" id="files0"></div>
+    <textarea id="paste0" rows="3" placeholder="…or paste the details here"></textarea>
+    <div class="row"><button class="b p" id="read0">Read applicants</button><button class="b" id="readGpt">Read with ChatGPT</button><button class="b" id="readWeb">Read with weblink</button><button class="b" id="clear0">Clear</button></div>
+    <div class="row" id="webRow" hidden><select id="webSite" style="width:auto"><option value="">Choose a site…</option><option value="https://gemini.google.com/app">Gemini</option><option value="https://claude.ai/new">Claude</option><option value="https://copilot.microsoft.com/">Copilot</option><option value="https://chat.deepseek.com/">DeepSeek</option></select><input type="text" id="webUrl" placeholder="or type any link, https://…" style="flex:1;min-width:200px"><button class="b p" id="webGo">Open on the right</button></div>
+  </div>
+  <div class="card" id="list0" hidden><h3>Applicants <span class="mut">(check and correct; red = something missing)</span></h3>
+    <div id="people"></div>
+    <div class="row" id="missRow" hidden><span class="bad" id="missTxt"></span><button class="b" id="findAll">Find it online</button><span class="mut">or type it in the boxes</span></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin-top:12px">
+      <div><h3>Names <span class="mut">(for the sheets)</span></h3><textarea id="namesOut" rows="7"></textarea><div class="row"><button class="b" id="copyNames">Copy names</button></div></div>
+      <div><h3>Applicant list</h3><textarea id="listOut" rows="7"></textarea><div class="row"><button class="b" id="copyList">Copy list</button><button class="b" id="saveList">Save as Word</button></div></div>
+    </div>
+  </div>
+  <div class="card" id="sig0" hidden><h3>Signature sheet</h3>
+    <div class="row"><label><input type="checkbox" id="sigOn" checked> Make a signature sheet</label><span class="mut">(untick to skip signatures)</span></div>
+    <div class="row"><span class="mut">Way:</span><select id="sigWay" style="width:auto">
+      <option value="composeApp">The app lines up the original signatures + names and cleans it (no ChatGPT)</option>
+      <option value="compose">The app lines them up, then ChatGPT cleans it</option>
+      <option value="file">ChatGPT takes the signatures from the file</option></select></div>
+    <div class="row"><button class="b p" id="sigGo">Make signature sheet</button><button class="b" id="sigSkip">Skip signatures</button><button class="b" id="sigLocal">Use the app's own clean sheet</button><button class="b" id="sigPick">Use my own image…</button><button class="b" id="sigPaste" title="Copy a picture anywhere (ChatGPT, Gemini, a file…) then press here or Ctrl+V">📋 Paste picture (Ctrl+V)</button><button class="b" id="sigGrab" title="Takes the last picture shown on the ChatGPT tab">Take latest picture from ChatGPT</button></div>
+    <div class="mut">Got the signature sheet from ChatGPT, Gemini or any other site? Right-click the picture → Copy image, then press Ctrl+V here (or the Paste button).</div>
+    <div class="row"><button class="b p" id="sigForm1">✍ Put this signature sheet into the Form-1 PDF…</button><span class="mut">(opens the Form-1 Signature Tool with this sheet already loaded)</span></div>
+    <img id="sigImg" class="big" hidden><div class="row"><button class="b" id="sigSave" hidden>Save PNG</button></div>
+  </div>
+  <div class="card guide"><h3>What to do next</h3><div>Type the article name, drop the applicant file and click <b>Read applicants</b>. When the list and the signature sheet are ready, open <b>1 · Views</b>.</div></div>
+  <div class="card spons"><div class="mut" style="font-size:11px;letter-spacing:.06em">SPONSORED BY</div>
+    <div class="sp"><b>Jagriti Group of Institutions</b><span>Delhi</span></div>
+    <div class="sp"><b>UMM Matrix Innovations Private Limited</b><span>Delhi</span></div></div>
+</section>
+<!-- STEP 1 -->
+<section class="pane" id="p1">
+  <div class="card"><h3>Get the 7 views</h3>
+    <div class="row"><label><input type="radio" name="vsrc" value="meshy" checked> From Meshy</label><label><input type="radio" name="vsrc" value="files"> I have the view pictures</label></div>
+    <div id="srcMeshy">
+      <div class="row"><select id="mMode" style="width:auto"><option value="new">New model from a design picture</option><option value="latest">My latest Meshy model</option><option value="open">The model open on the Meshy page now</option></select>
+        <label id="texL"><input type="checkbox" id="mTex" checked> with texture</label></div>
+      <div class="row" id="mPicRow"><button class="b" id="mPick">Choose design picture…</button><span class="mut" id="mPicName"></span></div>
+      <div class="row"><button class="b p" id="mGo">Get views from Meshy</button><span class="mut">Log in to Meshy on the right first (Meshy tab).</span></div>
+      <div class="row" id="chromeRow"><button class="b" id="mChrome">Use my Chrome for Meshy</button><span class="mut" id="mChromeInfo">If Meshy's "verifying" check keeps looping on the right, use your own Chrome instead.</span></div>
+    </div>
+    <div id="srcFiles" hidden><div class="drop" id="drop1">Drop the 7 view pictures here (in order: Perspective, Front, Back, Right, Left, Top, Bottom)</div><input type="file" id="file1" multiple accept="image/*" hidden></div>
+  </div>
+  <div class="card" id="v1" hidden><h3>Views</h3>
+    <div class="row"><input type="text" id="article" placeholder="Article name, e.g. ROBOTIC ARM" style="max-width:340px"><button class="b p" id="enh">Enhance with ChatGPT</button><button class="b" id="enhAll">Re-do all</button></div>
+    <div class="mut">Views go to ChatGPT as 2 slide pictures (4 + 3 views). Your prompt first; if the result is poor the app retries with a firmer prompt, then one view at a time.</div>
+    <div class="grid" id="vgrid"></div>
+    <div class="row"><button class="b" id="saveViews">Save views (folder)</button></div>
+  </div>
+  <div class="card guide"><h3>What to do next</h3><div>Choose the basic design picture and click <b>Get views from Meshy</b> (or pick “I have the view pictures”). Then click <b>Enhance with ChatGPT</b> and open <b>2 · Sheets</b>.</div></div>
+  <div class="card spons"><div class="mut" style="font-size:11px;letter-spacing:.06em">SPONSORED BY</div>
+    <div class="sp"><b>Jagriti Group of Institutions</b><span>Delhi</span></div>
+    <div class="sp"><b>UMM Matrix Innovations Private Limited</b><span>Delhi</span></div></div>
+</section>
+<!-- STEP 2 -->
+<section class="pane" id="p2">
+  <div class="card"><h3>Representation sheets (DR29)</h3>
+    <div id="chk2" class="mut"></div>
+    <h3 style="margin-top:12px">Design Disclosure form</h3>
+    <div class="mut">Description of article, Purpose/Use, Functionality, Advantages (about 200 words; up to 225 is fine) — written by ChatGPT from the perspective view; you can edit it.</div>
+    <div class="row"><button class="b" id="descGo">Write description</button><button class="b" id="descRe">Rework with ChatGPT</button><span class="mut" id="descN"></span></div>
+    <textarea id="descTxt" rows="9" placeholder="Description of Article: …&#10;Purpose/Use of Article: …&#10;Functionality: …&#10;Advantages: …"></textarea>
+    <h3 style="margin-top:12px">What to make</h3>
+    <div class="row"><label><input type="checkbox" id="outPlain" checked> Representation sheets (without signatures)</label></div>
+    <div class="row"><label><input type="checkbox" id="outSig" checked> Representation sheets (with signatures)</label></div>
+    <div class="row"><label><input type="checkbox" id="outDisc" checked> Design Disclosure form</label><button class="b" id="onlyDisc" style="font-size:12px">Only the Design Disclosure form</button></div>
+    <div class="row"><button class="b p" id="make2">Make all</button></div>
+    <div class="mut">Saves a folder with: representation sheets without and with signatures, the filled Design Disclosure form, the views and the signature sheet.</div>
+  </div>
+  <div class="card guide"><h3>What to do next</h3><div>Click <b>Write description</b> (or let <b>Make all</b> do it), check the text, then click <b>Make all</b> to save everything in one folder.</div></div>
+  <div class="card spons"><div class="mut" style="font-size:11px;letter-spacing:.06em">SPONSORED BY</div>
+    <div class="sp"><b>Jagriti Group of Institutions</b><span>Delhi</span></div>
+    <div class="sp"><b>UMM Matrix Innovations Private Limited</b><span>Delhi</span></div></div>
+</section>
+<!-- STEP 3: Form-1 -->
+<section class="pane" id="pF">
+  <div class="card"><h3>IP India Form-1 (e-Design)</h3>
+    <div class="mut">Everything is taken from Step 0: the article name, the applicants, email, mobile, class. Log in to IP India on the right with your own account, then press the button. The app fills Form-1 and stops; you tick the Declaration and click Save yourself.</div>
+    <div id="fSum" style="margin:10px 0"></div>
+    <div class="row"><select id="fAtype" style="width:auto"><option>Ordinary</option><option>Convention</option></select>
+      <select id="fPtype" style="width:auto"><option value="NP">Natural Person</option><option value="ONP">Other than Natural Person</option><option value="SE">Small Entity</option><option value="SU">Start Up</option></select></div>
+    <div class="card" id="upCard"><h3>Upload the signed papers to the drafted Form-1</h3>
+      <div class="mut">After you have signed Form-1 and saved the Representation sheet and the Design Disclosure as PDF. The app goes to Form History → Drafted Forms, selects the draft, opens Upload and uploads each file in its place. It never signs, pays or submits.</div>
+      <div class="row"><button class="b" id="upF1">Signed Form-1 PDF…</button><span class="mut" id="upF1n">not chosen</span></div>
+      <div class="row"><button class="b" id="upRep">Representation sheet PDF…</button><span class="mut" id="upRepn">not chosen</span></div>
+      <div class="row"><button class="b" id="upDis">Design Disclosure PDF…</button><span class="mut" id="upDisn">not chosen</span></div>
+      <div class="row"><button class="b p" id="upGo">Upload to IP India (drafted Form-1)</button></div>
+    </div>
+    <div class="row"><button class="b p" id="fGo">Fill Form-1 on IP India</button><button class="b" id="fOpen">Open IP India e-filing</button><button class="b" id="fGoBack">Go to Step 0 to correct details</button></div>
+  </div>
+  <div class="card guide"><h3>What to do next</h3><div>Log in on the right, press <b>Fill Form-1 on IP India</b>, check the form, tick the Declaration and click Save.</div></div>
+</section>
+<!-- SETTINGS -->
+<section class="pane" id="pS">
+  <div class="card"><h3>Sign out and clear saved data</h3><div class="mut">Signs out of ChatGPT, Meshy and bgeraser, and deletes their saved logins, cache, the OpenAI key and the app settings. Use it before giving the computer to someone else, or to start fresh. Your finished files are not touched.</div><div class="row"><label><input type="checkbox" id="keepLogins"> Keep me logged in on this computer <span class="mut">(off = every start is a clean, signed-out start; recommended on shared computers)</span></label></div><div class="row"><button class="b" id="clearAll" style="border-color:#c4320a;color:#c4320a">Sign out of everything and clear data</button></div></div>
+  <div class="card"><h3>How to reach ChatGPT</h3>
+    <label><input type="radio" name="how" value="site" checked> ChatGPT website (log in on the right) — recommended</label><br>
+    <label><input type="radio" name="how" value="api"> OpenAI API key (paid per picture)</label>
+  </div>
+  <div class="card"><h3>OpenAI API key <span class="mut" id="keyState"></span></h3>
+    <input type="password" id="key" placeholder="sk-…">
+    <div class="row"><select id="model" style="width:auto"><option>gpt-image-2</option><option>gpt-image-2.5-sunburst</option><option>gpt-image-1.5</option></select>
+      <select id="quality" style="width:auto"><option>high</option><option>medium</option><option>low</option></select>
+      <button class="b p" id="keySave">Save</button><button class="b" id="keyTest">Test key</button><button class="b" id="keyDel">Remove key</button></div>
+    <details><summary>How to get a key</summary><ol class="mut">
+      <li>Open <a href="#" data-l="https://platform.openai.com/api-keys">platform.openai.com/api-keys</a> and log in with your ChatGPT account.</li>
+      <li>Add a little credit: <a href="#" data-l="https://platform.openai.com/settings/organization/billing/overview">Billing</a> → Add payment details (the ChatGPT Plus plan does not cover the API).</li>
+      <li>Some image models ask you to verify your organisation once (Settings → Organization → Verify).</li>
+      <li>Click "Create new secret key", copy it, paste it above and click Save. Keep it private.</li></ol></details>
+  </div>
+  <div class="card"><h3>Prompts</h3>
+    <div class="mut">Signature sheet</div><textarea id="prSig" rows="4"></textarea>
+    <div class="mut">Views (Part 1)</div><textarea id="prV1" rows="3"></textarea>
+    <div class="mut">Views (Part 2, same chat)</div><textarea id="prV2" rows="3"></textarea>
+    <div class="row"><button class="b" id="prReset">Back to the original prompts</button></div>
+  </div>
+</section>
+</main>
+<div id="log"></div>
+</div>
+<div id="pwBox" style="position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:10"><div class="card" style="width:320px"><h3>Inside view</h3>
+  <input type="password" id="pwIn" placeholder="Password"><div class="bad" id="pwMsg"></div><div class="row"><button class="b p" id="pwOk">Open</button><button class="b" id="pwX">Cancel</button></div></div></div>
+<div id="modal"><div class="box"><h3 id="mT"></h3><div class="ch" id="mC"></div><div class="row"><button class="b" id="mX">Cancel</button></div></div></div>
+<script src="template-data.js"></script>
+<script src="vendor-data.js"></script>
+<script src="inline-workers.js"></script>
+<script src="host-android.js"></script>
+<script src="host-web.js"></script>
+<script src="../vendor/jszip.min.js"></script>
+<script src="../vendor/pdf.min.js"></script>
+<script src="../vendor/tess/tesseract.min.js"></script>
+<script src="../vendor/docx.iife.js"></script>
+<script src="../lib/parse.js"></script>
+<script src="../lib/lookup.js"></script>
+<script src="../lib/sig.js"></script>
+<script src="../lib/sheet.js"></script>
+<script src="../lib/disclosure.js"></script>
+<script src="readers.js"></script>
+<script src="output.js"></script>
+<script src="imaging.js"></script>
+<script src="app.js"></script>
+</body></html>
