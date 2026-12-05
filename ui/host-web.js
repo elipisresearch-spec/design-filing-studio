@@ -59,26 +59,28 @@
     },
   };
 
-  // ---- Chrome extension bridge: when the "Design Filing Studio" extension is installed, ChatGPT and Meshy work through it ----
+  // ---- Chrome extension bridge: when the "Design Filing Studio" extension is installed, ChatGPT and Meshy work through it.
+  // The bridge frame is only created when one of those buttons is first used (so nothing extra loads in the Wix editor).
   const EXT_ID = 'jmllkdeefjmfnminjiffcbpdjnnemhak';
   (function () {
     if (location.protocol === 'chrome-extension:') return;
-    const fr = document.createElement('iframe'); fr.style.cssText = 'display:none;width:0;height:0;border:0'; fr.src = 'chrome-extension://' + EXT_ID + '/ui/bridge.html';
-    const wait = {}; let n = 0, ready = false;
+    const wait = {}; let n = 0, fr = null, ready = null;
     window.addEventListener('message', e => { const d = e.data; if (!d || d.studioBridge !== 2 || !wait[d.id]) return; wait[d.id](d); delete wait[d.id]; });
-    const call = (fn, args, ms) => new Promise((res, rej) => { const id = ++n; wait[id] = d => d.ok ? res(d.v) : rej(new Error(d.v)); fr.contentWindow.postMessage({ studioBridge: 1, id, fn, args }, '*'); if (ms) setTimeout(() => { if (wait[id]) { delete wait[id]; rej(new Error('no answer')); } }, ms); });
-    fr.onload = async () => {
-      for (let i = 0; i < 4 && !ready; i++) { try { await call('ping', [], 700); ready = true; } catch (e) { } }
-      if (!ready) return;
-      Object.assign(window.host, {
-        isExt: true,
-        gptRun: o => call('gptRun', [o]), gptLatest: () => call('gptLatest', []),
-        meshyStart: j => call('meshyStart', [j]), meshyStatus: () => call('meshyStatus', []).catch(() => null), meshyView: i => call('meshyView', [i]).catch(() => null),
-        stop: () => call('stop', []).catch(() => true), focusSite: n => call('focusSite', [n]), siteUrl: (n, u) => call('siteUrl', [n, u]),
-      });
-      document.documentElement.setAttribute('data-ext', '1');
-      window.dispatchEvent(new Event('studio-ext-ready'));
-    };
-    const add = () => document.body.appendChild(fr); document.body ? add() : addEventListener('DOMContentLoaded', add);
+    const raw = (fn, args, ms) => new Promise((res, rej) => { const id = ++n; wait[id] = d => d.ok ? res(d.v) : rej(new Error(d.v)); fr.contentWindow.postMessage({ studioBridge: 1, id, fn, args }, '*'); if (ms) setTimeout(() => { if (wait[id]) { delete wait[id]; rej(new Error('no answer')); } }, ms); });
+    const connect = () => ready || (ready = new Promise(res => {
+      fr = document.createElement('iframe'); fr.style.cssText = 'display:none;width:0;height:0;border:0'; fr.src = 'chrome-extension://' + EXT_ID + '/ui/bridge.html';
+      fr.onload = async () => { for (let i = 0; i < 4; i++) { try { await raw('ping', [], 700); return res(true); } catch (e) { } } res(false); };
+      setTimeout(() => res(false), 6000); document.body.appendChild(fr);
+    }));
+    const via = (fn, fallback) => async (...a) => (await connect()) ? raw(fn, a) : fallback();
+    const none = () => ({ ok: false, error: NOAUTO });
+    Object.assign(window.host, {
+      gptRun: via('gptRun', none), gptLatest: via('gptLatest', () => ({ ok: false })),
+      meshyStart: via('meshyStart', () => ({ ok: false, error: 'Install the Design Filing Studio Chrome extension to use Meshy here, or use “I have the view pictures”.' })),
+      meshyStatus: async () => ready && await ready ? raw('meshyStatus', []).catch(() => null) : null,
+      meshyView: async i => ready && await ready ? raw('meshyView', [i]).catch(() => null) : null,
+      stop: async () => ready && await ready ? raw('stop', []).catch(() => true) : true,
+      focusSite: via('focusSite', () => true), siteUrl: via('siteUrl', () => true),
+    });
   })();
 })();
