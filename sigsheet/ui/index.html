@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signature Sheet Maker</title>
+<style>
+:root{--g:#0b6b5c;--bg:#f2f5f4}
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,'Segoe UI',sans-serif;background:var(--bg);color:#1c2b28}
+header{background:var(--g);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:14px}header h1{margin:0;font-size:18px}header small{opacity:.8}
+main{display:grid;grid-template-columns:320px 1fr;gap:14px;padding:14px;max-width:1500px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.box{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 3px #0002;margin-bottom:12px}
+.box h2{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--g)}
+#drop{border:2px dashed #9bb8b1;border-radius:10px;padding:22px 10px;text-align:center;color:#46635c;cursor:pointer}#drop.on{background:#e4f3ef}
+button{border:0;border-radius:6px;padding:6px 11px;background:var(--g);color:#fff;font:inherit;cursor:pointer}button.s{background:#dfe9e6;color:#17413a}button.d{background:#b3261e}button:disabled{opacity:.45}
+textarea,input,select{font:inherit;border:1px solid #bccdc8;border-radius:6px;padding:5px;width:100%}textarea{height:90px}
+#log{font:12px/1.4 monospace;color:#40544f;max-height:130px;overflow:auto;white-space:pre-wrap}
+.files div{font-size:12px;padding:2px 0;color:#456}
+.person{display:grid;grid-template-columns:34px 1fr;gap:8px;border-top:1px solid #e2eae7;padding:10px 0}
+.person:first-child{border-top:0}.num{font-weight:700;color:var(--g);font-size:18px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.cv{display:flex;gap:10px;flex-wrap:wrap}.cv>div{flex:1;min-width:230px}
+canvas.pv{width:100%;border:1px solid #cfd9d6;background:#fff;border-radius:6px;max-height:190px;object-fit:contain}
+canvas.ed{cursor:crosshair;touch-action:none}
+.warn{color:#9a4b00;font-size:12px;margin:2px 0}.bad{color:#b3261e;font-size:12px}
+.pool{display:flex;gap:8px;flex-wrap:wrap}.pool img{height:56px;border:2px solid #cfd9d6;border-radius:6px;background:#fff;cursor:pointer}.pool img.sel{border-color:var(--g)}
+#sheetPrev{max-width:100%;border:1px solid #cfd9d6;background:#fff}
+.raw{max-height:210px;overflow:auto;font-size:12px;border:1px solid #dbe5e2;border-radius:6px}.raw div{padding:2px 6px;cursor:pointer}.raw div:hover{background:#e7f3ef}
+.nm.w{border-color:#e0a050;background:#fff8ee}
+</style></head><body>
+<header><h1>Signature Sheet Maker</h1><small>Word · PDF · photos · typed lists → clean signature sheet</small></header>
+<main>
+<div>
+ <div class="box"><h2>1 · Add files</h2>
+  <div id="drop">Drop Word / PDF / photos here<br>or click to choose<br><small>Ctrl+V pastes a copied photo</small></div>
+  <input id="file" type="file" multiple hidden accept=".docx,.pdf,.txt,image/*">
+  <div class="files" id="files"></div>
+  <textarea id="txt" placeholder="…or paste typed names / details here" style="margin-top:8px"></textarea>
+  <div class="row"><button id="go">Read everything</button><button class="s" id="clear">Start over</button></div>
+  <div id="log"></div></div>
+ <div class="box"><h2>Raw text found</h2><div style="font-size:12px;color:#567;margin-bottom:4px">Wrong name? Pick a person on the right (⌖), then click the right line here.</div><div class="raw" id="raw"></div></div>
+</div>
+<div>
+ <div class="box"><h2>2 · Applicants and signatures</h2><div class="row"><button class="s" id="add">+ Add person</button><button class="s" id="tidy">Tidy all names</button></div>
+  <div id="people"></div>
+  <h2 style="margin-top:10px">Unassigned pictures</h2><div class="pool" id="pool"></div></div>
+ <div class="box"><h2>3 · Signature sheet</h2>
+  <div class="row"><label>Title <input id="title" placeholder="optional heading" style="width:260px"></label>
+  <button id="mk">Build sheet</button><button class="s" id="png" disabled>Download PNG</button><button class="s" id="dx" disabled>Download Word</button></div>
+  <div id="issues" class="warn"></div><img id="sheetPrev" hidden></div>
+</div></main>
+<script src="../vendor/jszip.min.js"></script><script src="../vendor/pdf.min.js"></script><script src="../vendor/tess/tesseract.min.js"></script><script src="../vendor/docx.iife.js"></script>
+<script src="../lib/parse.js"></script><script src="../lib/sig.js"></script>
+<script src="readers.js"></script><script src="output.js"></script><script src="imaging.js"></script><script src="app.js"></script>
+</body></html>
