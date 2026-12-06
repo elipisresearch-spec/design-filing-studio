@@ -364,12 +364,11 @@ dropZone($('drop1'), $('file1'), async f => { f = f.filter(x => /^image\//.test(
 function setViews(urls) { V = urls.map(u => ({ orig: u, enh: null, use: 'orig' })); if (V.length !== 7) log(`Got ${V.length} view(s); 7 are expected.`); else log('7 views ready.'); render1(); try { $('v1').scrollIntoView({ block: 'start' }); } catch (e) { } }
 function render1() {
   $('v1').hidden = !V.length;
-  $('vgridOrig').innerHTML = V.map((v, i) => `<div class="view"><div class="t">${i + 1}. ${VIEW_TITLES[i] || 'View'}</div><img src="${v.orig}"></div>`).join('');
-  const clean = v => v.enh || ((v.use === 'owhite' || v.use === 'oblack') && v[v.use]) || null;
   $('vgrid').innerHTML = V.map((v, i) => `<div class="view"><div class="t">${i + 1}. ${VIEW_TITLES[i] || 'View'}</div>
-    ${clean(v) ? `<img src="${clean(v)}">` : '<div class="mut" style="padding:40px 8px;text-align:center">Not cleaned yet.<br>Click “Enhance with ChatGPT” or “Redo”.</div>'}
-    <div class="row"><select data-u="${i}"><option value="orig"${v.use === 'orig' ? ' selected' : ''}>Use the original (with background)</option><option value="owhite"${v.use === 'owhite' ? ' selected' : ''}>Original on white</option><option value="oblack"${v.use === 'oblack' ? ' selected' : ''}>Original on black</option>${v.enh ? `<option value="enh"${v.use === 'enh' ? ' selected' : ''}>Use the clean ChatGPT view</option>` : ''}</select>
-    <button class="b" data-redo="${i}" title="Make only this view clean with ChatGPT again">Redo</button><button class="b" data-bge="${i}" title="Clean this view on bgeraser.com">bg</button></div></div>`).join('');
+    <div class="mut">Meshy screenshot</div><img src="${v.orig}">
+    <div class="mut" style="margin-top:6px"><b>Final</b>${v.use === 'enh' && v.enh ? ' (clean, from ChatGPT)' : v.use === 'orig' ? ' (the original)' : ''}</div><img src="${viewUrl(v)}">
+    <div class="row"><select data-u="${i}"><option value="orig"${v.use === 'orig' ? ' selected' : ''}>Original</option>${v.enh ? `<option value="enh"${v.use === 'enh' ? ' selected' : ''}>ChatGPT</option>` : ''}${v.use === 'owhite' ? '<option value="owhite" selected>Original on white</option>' : ''}${v.use === 'oblack' ? '<option value="oblack" selected>Original on black</option>' : ''}</select>
+    <button class="b" data-redo="${i}" title="Send only this view to ChatGPT again">Redo</button><button class="b" data-bge="${i}" title="Clean this view on bgeraser.com">bg</button></div></div>`).join('');
   $('vgrid').querySelectorAll('[data-u]').forEach(s => s.onchange = async () => { await setUse(+s.dataset.u, s.value); render1(); });
   $('vgrid').querySelectorAll('[data-redo]').forEach(b => b.onclick = () => redoOne(+b.dataset.redo));
   $('vgrid').querySelectorAll('[data-bge]').forEach(b => b.onclick = () => toBgeraser(+b.dataset.bge));
