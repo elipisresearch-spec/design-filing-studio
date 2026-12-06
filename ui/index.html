@@ -121,6 +121,7 @@ body.demo #pD{display:block}
 <section class="pane" id="p1">
   <div class="card"><h3>Get the 7 views</h3>
     <div class="row"><label><input type="radio" name="vsrc" value="meshy" checked> From Meshy</label><label><input type="radio" name="vsrc" value="files"> I have the view pictures</label></div>
+    <div class="row"><label>Way: <select id="gMethod" style="width:auto"><option value="S">Standard (clean white views, as before)</option><option value="A">A · Black Meshy screenshots on 2 slides (4 + 3), then ChatGPT</option><option value="B">B · Black screenshots: ChatGPT on each view first, then slides</option></select></label></div>
     <div id="srcMeshy">
       <div class="row"><select id="mMode" style="width:auto"><option value="new">New model from a design picture</option><option value="latest">My latest Meshy model</option><option value="open">The model open on the Meshy page now</option></select>
         <label id="texL"><input type="checkbox" id="mTex" checked> with texture</label></div>
@@ -132,9 +133,9 @@ body.demo #pD{display:block}
   </div>
   <div class="card" id="v1" hidden><h3>Views</h3>
     <div class="row"><input type="text" id="article" placeholder="Article name, e.g. ROBOTIC ARM" style="max-width:340px"><button class="b p" id="enh">Enhance with ChatGPT</button><button class="b" id="enhAll">Re-do all</button></div>
-    <div class="row"><label>Way: <select id="gMethod" style="width:auto"><option value="A">A · Meshy screenshots on 2 slides (4 + 3), then ChatGPT</option><option value="B">B · ChatGPT on each view first, then slides to make them match</option></select></label></div>
+    
     <div class="mut">Views go to ChatGPT as 2 slide pictures (4 + 3 views). Your prompt first; if the result is poor the app retries with a firmer prompt, then one view at a time.</div>
-    <h3 style="margin:14px 0 4px">Meshy screenshots (black background)</h3>
+    <h3 style="margin:14px 0 4px">Meshy screenshots</h3>
     <div class="grid" id="vgridOrig"></div>
     <h3 style="margin:14px 0 4px">Final (clean views, these go into the sheets)</h3>
     <div class="grid" id="vgrid"></div>
@@ -228,22 +229,22 @@ body.demo #pD{display:block}
   </div>
   <div class="row"><button class="b" id="extX">Close</button></div></div></div>
 <div id="modal"><div class="box"><h3 id="mT"></h3><div class="ch" id="mC"></div><div class="row"><button class="b" id="mX">Cancel</button></div></div></div>
-<script src="template-data.js?v=20261206l"></script>
-<script src="vendor-data.js?v=20261206l"></script>
-<script src="inline-workers.js?v=20261206l"></script>
-<script src="host-android.js?v=20261206l"></script>
-<script src="host-web.js?v=20261206l"></script>
-<script src="../vendor/jszip.min.js?v=20261206l"></script>
-<script src="../vendor/pdf.min.js?v=20261206l"></script>
-<script src="../vendor/tess/tesseract.min.js?v=20261206l"></script>
-<script src="../vendor/docx.iife.js?v=20261206l"></script>
-<script src="../lib/parse.js?v=20261206l"></script>
-<script src="../lib/lookup.js?v=20261206l"></script>
-<script src="../lib/sig.js?v=20261206l"></script>
-<script src="../lib/sheet.js?v=20261206l"></script>
-<script src="../lib/disclosure.js?v=20261206l"></script>
-<script src="readers.js?v=20261206l"></script>
-<script src="output.js?v=20261206l"></script>
-<script src="imaging.js?v=20261206l"></script>
-<script src="app.js?v=20261206l"></script>
+<script src="template-data.js?v=20261206m"></script>
+<script src="vendor-data.js?v=20261206m"></script>
+<script src="inline-workers.js?v=20261206m"></script>
+<script src="host-android.js?v=20261206m"></script>
+<script src="host-web.js?v=20261206m"></script>
+<script src="../vendor/jszip.min.js?v=20261206m"></script>
+<script src="../vendor/pdf.min.js?v=20261206m"></script>
+<script src="../vendor/tess/tesseract.min.js?v=20261206m"></script>
+<script src="../vendor/docx.iife.js?v=20261206m"></script>
+<script src="../lib/parse.js?v=20261206m"></script>
+<script src="../lib/lookup.js?v=20261206m"></script>
+<script src="../lib/sig.js?v=20261206m"></script>
+<script src="../lib/sheet.js?v=20261206m"></script>
+<script src="../lib/disclosure.js?v=20261206m"></script>
+<script src="readers.js?v=20261206m"></script>
+<script src="output.js?v=20261206m"></script>
+<script src="imaging.js?v=20261206m"></script>
+<script src="app.js?v=20261206m"></script>
 </body></html>

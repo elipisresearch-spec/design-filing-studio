@@ -337,6 +337,7 @@ function setSig(u) { sigUrl = u; $('sigImg').src = u; $('sigImg').hidden = $('si
 $('sigSave').onclick = async () => { const p = await HOST.save('Signature sheet.png', Imaging.b64(sigUrl)); if (p) log('Saved ' + p); };
 
 // ================= STEP 1: views =================
+let shotsBlack = false;
 let V = []; // [{ orig, enh, use: 'enh'|'orig', bg (bgeraser) }]
 let designPic = null;
 document.querySelectorAll('input[name=vsrc]').forEach(r => r.onchange = () => { const m = document.querySelector('input[name=vsrc]:checked').value; if (!window.Android && m === 'meshy') web('meshy'); $('srcMeshy').hidden = m !== 'meshy'; $('srcFiles').hidden = m !== 'files'; });
@@ -348,7 +349,8 @@ $('mGo').onclick = async () => {
   const mode = $('mMode').value;
   if (mode === 'new' && !designPic) return log('Choose the design picture first.');
   web('meshy');
-  const r = await HOST.meshyStart({ mode, texture: $('mTex').checked, ...(mode === 'new' ? { imageB64: designPic.b64, imageName: designPic.name, imageType: designPic.type } : {}) });
+  shotsBlack = wayNow() !== 'S';
+  const r = await HOST.meshyStart({ mode, black: shotsBlack, texture: $('mTex').checked, ...(mode === 'new' ? { imageB64: designPic.b64, imageName: designPic.name, imageType: designPic.type } : {}) });
   if (!r.ok) return log(r.error);
   meshyRunning = true; busy(1);
   $('mGo').disabled = true; let seen = 0;
@@ -375,12 +377,13 @@ function render1() {
 }
 const viewUrl = v => v.use === 'enh' && v.enh ? v.enh : (v.use === 'owhite' || v.use === 'oblack') && v[v.use] ? v[v.use] : v.orig;
 async function setUse(i, u) { const v = V[i]; if ((u === 'owhite' || u === 'oblack') && !v[u]) { try { v[u] = await Imaging.onColour(v.orig, u === 'oblack'); } catch (e) { log('  ' + e.message); u = 'orig'; } } v.use = u; }
-const finalView = async v => v.use === 'enh' && v.enh ? v.enh : (v.use === 'owhite' || v.use === 'oblack') && v[v.use] ? v[v.use] : await Imaging.onColour(v.orig, false);
+const finalView = async v => v.use === 'enh' && v.enh ? v.enh : (v.use === 'owhite' || v.use === 'oblack') && v[v.use] ? v[v.use] : (shotsBlack ? await Imaging.onColour(v.orig, false) : await Imaging.whiteView(v.orig));
 
 // one part (a slide of up to 4 views) → ChatGPT → split back. Returns true when every view came back cleanly.
-const bgMode = () => 'asis';   // the Meshy screenshots already have a black background: nothing is changed before ChatGPT
+const wayNow = () => $('gMethod').value;   // S standard (white views) · A black screenshots on slides · B ChatGPT per view first
+const bgMode = () => wayNow() === 'S' ? 'white' : 'asis';   // black screenshots are given to ChatGPT exactly as captured
 async function enhancePart(idx, label, firstPrompt, sameChat, srcKey = 'orig') {
-  const mode = srcKey === 'enh' ? 'white' : bgMode(), black = srcKey !== 'enh';
+  const mode = srcKey === 'enh' ? 'white' : bgMode(), black = srcKey !== 'enh' && mode === 'asis';
   const sl = await Imaging.slide(idx.map(i => V[i][srcKey]), 1920, 1080, mode);
   const img = [{ name: label + '.jpg', url: sl.jpeg }];
   const tries = [{ p: firstPrompt, newChat: !sameChat }, { p: FIRM.views(idx.length, black), newChat: true }, { p: FIRM.views(idx.length, black) + ' Important: exactly ' + idx.length + ' views, each in its own place.', newChat: true }];
@@ -413,7 +416,7 @@ async function enhanceEach() {   // method C (and the first step of B): every vi
 async function enhance(all) {
   if (V.length < 2) return log('Get the views first.');
   const method = $('gMethod').value;
-  if (method !== 'A') {
+  if (method === 'B') {
     $('enh').disabled = $('enhAll').disabled = true;
     if (all) V.forEach(v => { v.enh = null; v.use = 'orig'; });
     for (let i = 0; i < V.length && !STOP; i++) if (!V[i].enh) await redoOne(i);
