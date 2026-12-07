@@ -19,7 +19,11 @@
     $('go').disabled = true; Readers.reset(); people = []; pool = []; rawLines = []; $('log').textContent = '';
     try {
       const blocks = [];
+      const gridCells = [];
       for (const f of files) {
+        if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|bmp)$/i.test(f.name)) {
+          try { const cells = await Grid.split(await Grid.fileCanvas(f), log); if (cells && cells.length >= 2) { log(f.name + ': signature sheet with ' + cells.length + ' signatures and printed names.'); gridCells.push(...cells); continue; } } catch (e) { log('  (grid check failed: ' + e.message + ')'); }
+        }
         log('Reading ' + f.name + '…');
         try { const b = await Readers.readFile(f, log); blocks.push(...b, { type: 'break' }); } catch (e) { log('  could not read ' + f.name + ': ' + e.message); }
       }
@@ -31,6 +35,13 @@
         const id = (a.sigs || []).find(s => Readers.SIGS[s]); if (id) used.add(id);
         people.push(mk(a.name, id));
       }
+      const tok = n => String(n).toLowerCase().replace(/\b(dr|prof|mr|mrs|ms|miss|shri|smt|er)\b\.?/g, ' ').split(/[^a-z]+/).filter(t => t.length > 2);
+      for (const g of gridCells) {
+        const gt = tok(g.name); let best = null, bs = 0;
+        people.forEach(p => { if (p.src) return; const pt = tok(p.name), sc = gt.filter(t => pt.some(u => u === t || (u.length > 3 && t.length > 3 && (u.startsWith(t.slice(0, 4)) && Math.abs(u.length - t.length) <= 2)))).length / Math.max(1, Math.min(gt.length, pt.length)); if (sc > bs) { bs = sc; best = p; } });
+        const img = g.canvas.getContext('2d').getImageData(0, 0, g.canvas.width, g.canvas.height);
+        if (best && bs >= 0.5) setSigImg(best, img); else { const p = mk(tidyName(g.name), null); setSigImg(p, img); people.push(p); }
+      }
       pool = Object.keys(Readers.SIGS).filter(id => !used.has(id));
       const bare = people.filter(p => !p.id);
       if (bare.length && pool.length === bare.length) { bare.forEach(p => { setSig(p, pool.shift()); p.guess = true; }); log('Pictures matched to people in the order they arrived – please check.'); }
@@ -40,6 +51,7 @@
   };
 
   function mk(name, id) { const p = { name: name || '', id: null, rot: 0, edits: [], mode: 'auto', out: null, warn: [] }; if (id) setSig(p, id); return p; }
+  function setSigImg(p, img) { p.id = 'g' + Math.random().toString(36).slice(2, 7); p.rot = 0; p.edits = []; p.mode = 'auto'; p.src = img; p.guess = false; recompute(p); }
   function setSig(p, id) { p.id = id; p.rot = 0; p.edits = []; p.mode = 'auto'; p.src = id ? Readers.SIGS[id].orig : null; p.guess = false; if (id) autoRotate(p); recompute(p); }
 
   // ---------- image pipeline ----------
@@ -106,7 +118,7 @@
   }
   function autoRotate(p) {   // choose the quarter-turn that gives the widest result
     let best = 0, bs = -1;
-    for (const k of [0, 1, 3]) { const c = rotC(Readers.imgToCanvas(p.src), k); let r; try { r = Sig.clean(imgOf(c), {}); } catch (e) { continue; } if (!r || !r.img) continue; const s = r.img.width / r.img.height * (k === 0 ? 1.15 : 1); if (s > bs) { bs = s; best = k; } }
+    for (const k of [0, 1, 3]) { const c = rotC(Readers.imgToCanvas(p.src), k); let r; try { r = Sig.clean(imgOf(c), {}); } catch (e) { continue; } if (!r || !r.img) continue; const s = r.img.width / r.img.height * (k === 0 ? 1.0 : 0.55); if (s > bs) { bs = s; best = k; } }
     p.rot = best;
   }
 
@@ -118,7 +130,7 @@
 
   function drawAll() { drawPeople(); drawPool(); drawRaw(); }
   function drawRaw() { const r = $('raw'); r.innerHTML = ''; rawLines.forEach(t => { const d = document.createElement('div'); d.textContent = t; d.onclick = () => { if (active < 0 || !people[active]) return alert('Pick a person first (press ⌖ on their row).'); people[active].name = tidyName(t.split(/[,(]/)[0]); drawPeople(); }; r.appendChild(d); }); }
-  function drawPool() { const P = $('pool'); P.innerHTML = pool.length ? '' : '<small>None. Pictures not matched to anyone appear here – select a person (⌖) then click a picture.</small>'; pool.forEach(id => { const im = new Image(); im.src = Readers.SIGS[id].origUrl; im.title = 'Give to the selected person'; im.onclick = () => { const p = people[active]; if (!p) return alert('Pick a person first (press ⌖ on their row).'); if (p.id) pool.push(p.id); pool = pool.filter(x => x !== id); setSig(p, id); drawAll(); }; P.appendChild(im); }); }
+  function drawPool() { const P = $('pool'); P.innerHTML = pool.length ? '' : '<small>None. Pictures not matched to anyone appear here – select a person (⌖) then click a picture.</small>'; pool.forEach(id => { const im = new Image(); im.src = Readers.SIGS[id].origUrl; im.title = 'Give to the selected person'; im.onclick = () => { const p = people[active]; if (!p) return alert('Pick a person first (press ⌖ on their row).'); if (p.id && Readers.SIGS[p.id]) pool.push(p.id); pool = pool.filter(x => x !== id); setSig(p, id); drawAll(); }; P.appendChild(im); }); }
 
   function drawPeople() {
     const L = $('people'); L.innerHTML = people.length ? '' : '<small>Nothing yet. Add files and press “Read everything”.</small>';
@@ -136,7 +148,7 @@
       d.querySelector('[data-a=act]').onclick = () => { active = i; drawPeople(); };
       d.querySelector('[data-a=up]').onclick = () => { if (i) { [people[i - 1], people[i]] = [people[i], people[i - 1]]; drawPeople(); } };
       d.querySelector('[data-a=dn]').onclick = () => { if (i < people.length - 1) { [people[i + 1], people[i]] = [people[i], people[i + 1]]; drawPeople(); } };
-      d.querySelector('[data-a=del]').onclick = () => { if (p.id) pool.push(p.id); people.splice(i, 1); active = -1; drawAll(); };
+      d.querySelector('[data-a=del]').onclick = () => { if (p.id && Readers.SIGS[p.id]) pool.push(p.id); people.splice(i, 1); active = -1; drawAll(); };
       if (p.src) sigUI(d, p); else d.querySelector('.ctl').innerHTML = '<small>No signature yet – select ⌖ and click a picture below, or drop a photo and read again.</small>';
       L.appendChild(d);
     });
@@ -160,7 +172,7 @@
     B2('Crop to selection', () => { if (!sel) return alert('Drag a rectangle on the original first.'); p.edits.push({ t: 'crop', x: Math.round(sel.x), y: Math.round(sel.y), w: Math.round(sel.w), h: Math.round(sel.h) }); redo(); });
     B2('Erase selection', () => { if (!sel) return alert('Drag a rectangle on the original first.'); p.edits.push({ t: 'erase', x: Math.round(sel.x), y: Math.round(sel.y), w: Math.round(sel.w), h: Math.round(sel.h) }); redo(); });
     B2('Undo edit', () => { p.edits.pop(); redo(); }); B2('Reset', () => { p.rot = 0; p.edits = []; p.mode = 'auto'; autoRotate(p); redo(); });
-    B2('Remove picture', () => { pool.push(p.id); p.id = null; p.src = null; p.out = null; drawAll(); }, 'd');
+    B2('Remove picture', () => { if (Readers.SIGS[p.id]) pool.push(p.id); p.id = null; p.src = null; p.out = null; drawAll(); }, 'd');
     p.warn.forEach(w => { const x = document.createElement('div'); x.className = 'warn'; x.textContent = '⚠ ' + w; ctl.appendChild(x); });
   }
 

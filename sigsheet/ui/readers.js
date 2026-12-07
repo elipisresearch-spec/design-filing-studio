@@ -20,6 +20,7 @@
   async function ocrWorker() {
     if (worker) return worker;
     const base = new URL('../vendor/tess/', location.href).href;
+    if (window.__EMB) { worker = await Tesseract.createWorker('eng', 1, { workerPath: window.__EMB.worker, corePath: window.__EMB.core, langPath: 'https://embedded.invalid', gzip: true, cacheMethod: 'none', workerBlobURL: false }); return worker; }
     worker = await Tesseract.createWorker('eng', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, gzip: true, cacheMethod: 'none', workerBlobURL: false });
     return worker;
   }
@@ -30,7 +31,7 @@
     const lines = [], words = [];
     for (const b of r.data.blocks || []) for (const p of b.paragraphs) for (const l of p.lines) {
       const ws = l.words.filter(x => x.confidence >= 45 || /\w{3,}/.test(x.text));
-      words.push(...l.words.map(x => ({ ...x.bbox, conf: x.confidence })));
+      words.push(...l.words.map(x => ({ ...x.bbox, conf: x.confidence, text: x.text })));
       if (!ws.length || l.confidence < 50) continue;
       lines.push({ text: ws.map(x => x.text).join(' '), y: l.bbox.y0, y1: l.bbox.y1, x: l.bbox.x0 });
     }
@@ -153,7 +154,7 @@
 
   // ---------- PDF ----------
   async function readPdf(buf, name, log) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.js', location.href).href;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = window.__EMB ? window.__EMB.pdf : new URL('../vendor/pdf.worker.min.js', location.href).href;
     const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
     const blocks = [];
     for (let p = 1; p <= pdf.numPages; p++) {
@@ -231,5 +232,5 @@
   async function sigFromFile(file) { const c = await canvasOf(URL.createObjectURL(file), 2000); const page = PAGES.length; PAGES.push({ canvas: c, name: file.name }); return addSigImage(toImg(c), page, { x: 0, y: 0, w: c.width, h: c.height }); }
   function reset() { PAGES.length = 0; for (const k in SIGS) delete SIGS[k]; }
 
-  window.Readers = { readFile, PAGES, SIGS, cropSig, sigFromFile, reset, imgToCanvas };
+  window.Readers = { ocr, readFile, PAGES, SIGS, cropSig, sigFromFile, reset, imgToCanvas };
 })();
